@@ -49,11 +49,11 @@
     margin: 0 !important;
     padding: 0 !important;
   }
-  /* Use physical mm inside printable area instead of 100vh (which overflows on mobile Chrome) */
+  /* Use full printable Letter height within 5mm @page margins without 100vh overflow */
   .hoja-impresion-carta {
     width: 100% !important;
-    height: 253mm !important;
-    max-height: 253mm !important;
+    height: 268.5mm !important;
+    max-height: 268.5mm !important;
     margin: 0 !important;
     padding: 0 !important;
     display: grid !important;
@@ -68,8 +68,8 @@
 
   .hoja-resultado-carta {
     width: 100% !important;
-    height: 253mm !important;
-    max-height: 253mm !important;
+    height: 268.5mm !important;
+    max-height: 268.5mm !important;
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;

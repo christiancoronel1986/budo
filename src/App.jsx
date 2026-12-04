@@ -1123,7 +1123,7 @@ function App() {
               {Array.from({ length: 9 }).map((_, indexCelda) => {
                 const pelea = peleasPagina[indexCelda] || { tipo_pelea: '', ordenEnCategoria: '', rojo_nombre: '', rojo_apellido: '', azul_nombre: '', azul_apellido: '' };
                 return (
-                  <div key={`celda-${i}-${indexCelda}`} className={`w-full h-full flex flex-col text-[10px] font-sans box-border relative overflow-hidden bg-white isolate ${printDesign === 3 ? 'border-[3px] border-black pt-1.5 px-1.5 pb-0 print:border-black'
+                  <div key={`celda-${i}-${indexCelda}`} className={`w-full h-full min-w-0 min-h-0 flex flex-col text-[10px] font-sans box-border relative overflow-hidden bg-white isolate ${printDesign === 3 ? 'border-[3px] border-black pt-1.5 px-1.5 pb-0 print:border-black'
                     : 'border border-gray-400 pt-2 pb-1.5 px-3 print:border-[#111]'
                     }`}>
                     {watermarkUrlFinal && (
@@ -1669,7 +1669,7 @@ function App() {
           <div className="sheet-scale-inner">
             <div className="hoja-resultado-carta">
           {peleasPagina.map((pelea, idx) => (
-            <div key={`result-card-${i}-${idx}`} style={{ flex: '1', border: '4px solid black', padding: '20px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', background: 'white', position: 'relative' }}>
+            <div key={`result-card-${i}-${idx}`} style={{ flex: '1 1 0', minHeight: 0, border: '4px solid black', padding: '20px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', background: 'white', position: 'relative' }}>
               {pelea ? (
                 <>
                   {/* WATERMARK BACKGROUND */}
