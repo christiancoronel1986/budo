@@ -30,6 +30,12 @@
     height: auto !important;
     min-height: 0 !important;
   }
+  .print-sheets-container {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
   .sheet-scale-outer {
     width: 100% !important;
     height: auto !important;
@@ -138,9 +144,19 @@
 }
 
 @media screen {
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   html, body {
     overflow-x: clip;
     max-width: 100%;
+    width: 100%;
+  }
+  #root {
+    width: 100%;
+    min-width: 0;
   }
   .impresion-preview-wrapper {
     background-color: #525659;
