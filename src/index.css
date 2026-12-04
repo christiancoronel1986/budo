@@ -5,12 +5,16 @@
     size: letter portrait;
     margin: 5mm;
   }
-  body, html {
+  html, body {
     margin: 0 !important;
     padding: 0 !important;
-    height: 100% !important;
     width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
+    font-size: 16px !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
     background-color: white !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -23,61 +27,92 @@
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
   }
-  /* Force fixed-height containers to fill the page within 5mm margins */
+  .sheet-scale-outer {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .sheet-scale-outer:not(:last-child) {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+  .sheet-scale-inner {
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* Use physical mm inside printable area instead of 100vh (which overflows on mobile Chrome) */
   .hoja-impresion-carta {
     width: 100% !important;
-    height: 100vh !important;
+    height: 253mm !important;
+    max-height: 253mm !important;
     margin: 0 !important;
     padding: 0 !important;
     display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    border: none !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
-  
+
   .hoja-resultado-carta {
     width: 100% !important;
-    height: 100vh !important;
+    height: 253mm !important;
+    max-height: 253mm !important;
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 5mm !important;
+    border: none !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
-  
+
   /* Flexible container for documents that can span multiple pages (Checklist, Control) */
   .print-container {
     width: 100% !important;
+    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
     box-sizing: border-box !important;
   }
 
-  .hoja-impresion-carta:not(:last-child), 
-  .hoja-resultado-carta:not(:last-child) {
+  .checklist-page:not(:last-child) {
+    break-after: page !important;
     page-break-after: always !important;
   }
 }
-
-
 
 /* Base setup for judge scorecards (3x3 grid per page) */
 .hoja-impresion-carta {
   width: 205.9mm;
   height: 269.4mm;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   justify-items: stretch;
   gap: 0;
   margin: 0 auto;
   background: white;
   box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
-
-
 
 /* Base setup for result cards (2 per page, stacked vertically) */
 .hoja-resultado-carta {
@@ -90,31 +125,48 @@
   padding: 5mm;
   background: white;
   box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Flexible container for documents that can span multiple pages (Checklist, Control) */
 .print-container {
-  width: 205.9mm;
+  width: 100%;
+  max-width: 205.9mm;
   margin: 0 auto;
-  background: white;
   box-sizing: border-box;
 }
 
-
 @media screen {
-  /* En pantalla, agregamos estilos para previsualizar como hoja física la hoja de impresion */
   .impresion-preview-wrapper {
     background-color: #525659;
-    padding: 2rem 0;
     min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .resultado-wrapper,
+  .control-mode-wrapper,
+  .checklist-mode-wrapper {
+    overflow-x: hidden;
+  }
+  .sheet-scale-outer {
+    width: calc(205.9mm * var(--sheet-scale, 1));
+    height: calc(269.4mm * var(--sheet-scale, 1));
+    margin: 0 auto 1.5rem auto;
+    position: relative;
+  }
+  .sheet-scale-outer:last-child {
+    margin-bottom: 0;
+  }
+  .sheet-scale-inner {
+    width: 205.9mm;
+    height: 269.4mm;
+    transform: scale(var(--sheet-scale, 1));
+    transform-origin: top left;
   }
   .hoja-impresion-carta {
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    margin-bottom: 2rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   }
   .hoja-resultado-carta {
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    margin-bottom: 2rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   }
 }
-

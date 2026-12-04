@@ -31,6 +31,11 @@ function App() {
   const [editingEventId, setEditingEventId] = useState(savedData.editingEventId || null)
   const [printDesign, setPrintDesign] = useState(savedData.printDesign || 1)
   const [savedEventId, setSavedEventId] = useState(savedData.savedEventId || null) // ID del evento guardado actualmente
+  const [sheetZoomMode, setSheetZoomMode] = useState('fit') // 'fit' | 'width'
+  const [viewportSize, setViewportSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? (document.documentElement.clientWidth || window.innerWidth) : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }))
 
   // --------- ESTADO MODAL CUSTOM ---------
   const [confirmDialog, setConfirmDialog] = useState({ isOpen: false, message: '', onConfirm: null, isAlert: false })
@@ -270,6 +275,26 @@ function App() {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewportSize({
+        w: document.documentElement.clientWidth || window.innerWidth,
+        h: window.innerHeight,
+      });
+    };
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateViewport);
+      observer.observe(document.documentElement);
+    }
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      if (observer) observer.disconnect();
+    };
   }, []);
 
   // --------- FUNCIONES DE GESTIÓN DEL HISTORIAL DE EVENTOS ---------
@@ -1045,6 +1070,20 @@ function App() {
     return `Etapa Formulario de Pelea: ${numeroIndexCategoriaLlenando} de ${numeroPasosTotalesConfiguradosPorUsuario}`;
   }
 
+  const getSheetMetrics = (headerOffset = 140) => {
+    const SHEET_W_PX = 205.9 * (96 / 25.4);
+    const SHEET_H_PX = 269.4 * (96 / 25.4);
+    const isMobile = viewportSize.w < 640;
+    const availW = Math.max(260, viewportSize.w - (isMobile ? 16 : 48));
+    const availH = Math.max(300, viewportSize.h - headerOffset - (isMobile ? 24 : 40));
+    const scaleW = Math.min(1, availW / SHEET_W_PX);
+    const scaleH = Math.min(1, availH / SHEET_H_PX);
+    return {
+      scale: sheetZoomMode === 'fit' ? Math.min(scaleW, scaleH) : scaleW,
+      canToggleZoom: scaleH < scaleW - 0.02,
+    };
+  };
+
   // --- INYECTOR DE IMPRESIÓN (SOBREESCRIBE INTERFAZ SI ESTÁ ACTIVO) ---
   if (isPrintMode) {
     const flattenPeleas = [];
@@ -1056,6 +1095,7 @@ function App() {
 
     const totalPaginas = Math.ceil(flattenPeleas.length / 9) || 1;
     const hojasHTML = [];
+    const { scale: printSheetScale, canToggleZoom: canTogglePrintZoom } = getSheetMetrics(viewportSize.w < 640 ? 190 : 145);
 
     const logo1UrlFinal = logoMode === 'cramm' ? '/logo_cramm.png' : (logoMode === 'url' ? logoUrlInput : (logoFile ? URL.createObjectURL(logoFile) : null));
     const logo2UrlFinal = logo2Mode === 'cramm' ? '/logo_cramm.png' : (logo2Mode === 'url' ? logo2UrlInput : (logo2File ? URL.createObjectURL(logo2File) : null));
@@ -1077,276 +1117,290 @@ function App() {
       const peleasPagina = flattenPeleas.slice(i * 9, (i + 1) * 9);
 
       hojasHTML.push(
-        <div key={`pagina-${i}`} className="hoja-impresion-carta border border-[#ccc]">
-          {Array.from({ length: 9 }).map((_, indexCelda) => {
-            const pelea = peleasPagina[indexCelda] || { tipo_pelea: '', ordenEnCategoria: '', rojo_nombre: '', rojo_apellido: '', azul_nombre: '', azul_apellido: '' };
-            return (
-              <div key={`celda-${i}-${indexCelda}`} className={`w-full h-full flex flex-col text-[10px] font-sans box-border relative overflow-hidden bg-white isolate ${printDesign === 3 ? 'border-[3px] border-black pt-1.5 px-1.5 pb-0 print:border-black'
-                : 'border border-gray-400 pt-3 pb-2 px-3 print:border-[#111]'
-                }`}>
-                {watermarkUrlFinal && (
-                  <div className="absolute inset-0 flex items-center justify-center opacity-[0.15] pointer-events-none z-0">
-                    <img src={watermarkUrlFinal} alt="Watermark" className="max-w-[70%] max-h-[70%] object-contain mix-blend-multiply grayscale" />
-                  </div>
-                )}
-                {/* SELECTOR MÚLTIPLE DE DISEÑOS */}
-                {printDesign === 1 && (
-                  <div className="w-full h-full flex flex-col relative z-10">
-                    {/* Cabecera Tarjeta */}
-                    <div className="flex justify-between items-start mb-1.5">
-                      <div className="w-[40%] flex justify-left items-center h-12 mt-0.5 gap-2 pl-0.5">
-                        {hasLogos ?
-                          <>
-                            {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="max-h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-90 scale-125 transform origin-left" />}
-                            {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="max-h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-90 scale-125 transform origin-left" />}
-                          </>
-                          :
-                          <div className="bg-gray-200 text-[#555] font-black text-[8px] flex items-center justify-center p-1 px-2 uppercase text-center rounded-[2px] w-full max-w-[50px] leading-tight">Logo<br />CRAMM</div>
-                        }
+        <div key={`pagina-${i}`} className="sheet-scale-outer" style={{ '--sheet-scale': printSheetScale }}>
+          <div className="sheet-scale-inner">
+            <div className="hoja-impresion-carta border border-[#ccc] print:border-0">
+              {Array.from({ length: 9 }).map((_, indexCelda) => {
+                const pelea = peleasPagina[indexCelda] || { tipo_pelea: '', ordenEnCategoria: '', rojo_nombre: '', rojo_apellido: '', azul_nombre: '', azul_apellido: '' };
+                return (
+                  <div key={`celda-${i}-${indexCelda}`} className={`w-full h-full flex flex-col text-[10px] font-sans box-border relative overflow-hidden bg-white isolate ${printDesign === 3 ? 'border-[3px] border-black pt-1.5 px-1.5 pb-0 print:border-black'
+                    : 'border border-gray-400 pt-2 pb-1.5 px-3 print:border-[#111]'
+                    }`}>
+                    {watermarkUrlFinal && (
+                      <div className="absolute inset-0 flex items-center justify-center opacity-[0.15] pointer-events-none z-0">
+                        <img src={watermarkUrlFinal} alt="Watermark" className="max-w-[70%] max-h-[70%] object-contain mix-blend-multiply grayscale" />
                       </div>
-                      <div className="w-[60%] text-right font-bold text-[#111] leading-tight flex flex-col items-end pt-0.5">
-                        <span className="uppercase mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 9, 20, 6.5) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</span>
-                        <span className="uppercase" style={{ fontSize: '8px' }}>{formatFriendlyDate(formData.fecha)}</span>
-                        <span className="uppercase" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 8, 20, 6) }}>{formData.ciudad}</span>
-                        <span className="uppercase" style={{ fontSize: '8px' }}>{pelea.tipo_pelea} {pelea.ordenEnCategoria}</span>
-                      </div>
-                    </div>
-
-                    <div className="text-center font-black tracking-widest mb-1.5 mt-1 uppercase text-[#111] text-[12px]">{formData.disciplina || 'STRIKING'}</div>
-
-                    {/* Nombres Box Clasico */}
-                    <div className="flex justify-center items-center gap-1 w-full mb-1.5 px-1">
-                      <div className="w-[45%] h-[20px] bg-white border border-red-600 flex items-center relative box-border print:border-red-600 print:-webkit-print-color-adjust: exact">
-                        <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-red-600 print:bg-red-600"></div>
-                        <div className="pl-4 pr-1 text-center font-bold uppercase text-[9px] truncate w-full whitespace-nowrap overflow-hidden text-black">
-                          {pelea.rojo_apellido || '\u00A0'}
-                        </div>
-                      </div>
-                      <div className="w-[10%] text-center text-[7px] font-black text-black">VS</div>
-                      <div className="w-[45%] h-[20px] bg-white border border-blue-600 flex items-center relative box-border print:border-blue-600 print:-webkit-print-color-adjust: exact">
-                        <div className="absolute right-0 top-0 bottom-0 w-2.5 bg-blue-600 print:bg-blue-600"></div>
-                        <div className="pr-4 pl-1 text-center font-bold uppercase text-[9px] truncate w-full whitespace-nowrap overflow-hidden text-black">
-                          {pelea.azul_apellido || '\u00A0'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex-1 px-4 mt-1">
-                      <div className="grid grid-cols-[1fr_30px_1fr] gap-2 items-center h-full pb-1">
-                        <div className="flex flex-col gap-1.5 h-full pt-1">
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full mt-1.5 bg-white print:-webkit-print-color-adjust: exact"></div>
-                        </div>
-                        <div className="flex flex-col gap-1.5 font-black text-[8px] text-black text-center h-full pt-1 justify-start">
-                          <div className="h-[18px] flex items-center justify-center">R1</div>
-                          <div className="h-[18px] flex items-center justify-center">R2</div>
-                          <div className="h-[18px] flex items-center justify-center">R3</div>
-                          <div className="h-[18px] flex items-center justify-center">R4</div>
-                          <div className="h-[18px] flex items-center justify-center mt-1.5 leading-none text-[6.5px]">TOTAL</div>
-                        </div>
-                        <div className="flex flex-col gap-1.5 h-full pt-1">
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
-                          <div className="border border-[#111] h-[18px] w-full mt-1.5 bg-white print:-webkit-print-color-adjust: exact"></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="w-full mt-auto mb-0 flex flex-col justify-end">
-                      <div className="flex justify-center gap-2 mb-6 mt-1">
-                        <div className="border border-[#111] px-2 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">K.O</div>
-                        <div className="border border-[#111] px-2 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">T.K.O</div>
-                        <div className="border border-[#111] px-1.5 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">T.K.O.M</div>
-                      </div>
-                      <div className="font-extrabold text-[8px] text-black uppercase text-left ml-1 mt-1">NOMBRE DEL JUEZ</div>
-                    </div>
-                  </div>
-                )}
-
-                {/* DISEÑO 2: MINIMALISTA LÍNEAS */}
-                {printDesign === 2 && (
-                  <div className="w-full h-full flex flex-col px-1 justify-between pb-1 relative z-10">
-                    <div>
-                      <div className="flex justify-between items-center mb-0 border-b border-black pb-1.5">
-                        <div className="w-[30%] flex gap-1.5 h-7">
-                          {hasLogos ?
-                            <>
-                              {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-80" />}
-                              {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-80" />}
-                            </>
-                            :
-                            <div className="font-serif italic text-gray-400 text-[10px]">CRAMM</div>
-                          }
-                        </div>
-                        <div className="w-[70%] text-right font-medium flex flex-col justify-end pt-1">
-                          <div className="font-bold text-black uppercase tracking-wider mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 8, 20, 6) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</div>
-                          <div className="text-black tracking-widest uppercase" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 7, 25, 5) }}>{formatFriendlyDate(formData.fecha)} | {formData.ciudad}</div>
-                          <div className="text-[9px] text-[#333] tracking-widest uppercase mt-0.5 font-bold min-h-[14px]">
-                            {pelea.tipo_pelea || pelea.ordenEnCategoria ? `${pelea.tipo_pelea} ${pelea.ordenEnCategoria}` : '\u00A0'}
+                    )}
+                    {/* SELECTOR MÚLTIPLE DE DISEÑOS */}
+                    {printDesign === 1 && (
+                      <div className="w-full h-full flex flex-col relative z-10">
+                        {/* Cabecera Tarjeta */}
+                        <div className="flex justify-between items-start mb-1">
+                          <div className="w-[40%] flex justify-left items-center h-10 mt-0.5 gap-2 pl-0.5">
+                            {hasLogos ?
+                              <>
+                                {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="max-h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-90 scale-125 transform origin-left" />}
+                                {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="max-h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-90 scale-125 transform origin-left" />}
+                              </>
+                              :
+                              <div className="bg-gray-200 text-[#555] font-black text-[8px] flex items-center justify-center p-1 px-2 uppercase text-center rounded-[2px] w-full max-w-[50px] leading-tight">Logo<br />CRAMM</div>
+                            }
+                          </div>
+                          <div className="w-[60%] text-right font-bold text-[#111] leading-tight flex flex-col items-end pt-0.5">
+                            <span className="uppercase mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 9, 20, 6.5) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</span>
+                            <span className="uppercase" style={{ fontSize: '8px' }}>{formatFriendlyDate(formData.fecha)}</span>
+                            <span className="uppercase" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 8, 20, 6) }}>{formData.ciudad}</span>
+                            <span className="uppercase" style={{ fontSize: '8px' }}>{pelea.tipo_pelea} {pelea.ordenEnCategoria}</span>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="text-center font-bold tracking-[0.2em] mb-1.5 mt-1.5 uppercase text-[#222] text-[12px]">
-                        {formData.disciplina || 'STRIKING'}
-                      </div>
+                        <div className="text-center font-black tracking-widest mb-1 mt-0.5 uppercase text-[#111] text-[12px]">{formData.disciplina || 'STRIKING'}</div>
 
-                      <div className="w-full flex justify-between px-2 mb-1">
-                        <div className="w-[45%] border-b-2 border-red-500 pb-0.5 text-center font-bold uppercase text-[9px] text-[#222] print:border-red-500 print:-webkit-print-color-adjust: exact overflow-hidden truncate min-h-[18px]">
-                          {pelea.rojo_apellido || '\u00A0'}
+                        {/* Nombres Box Clasico */}
+                        <div className="flex justify-center items-center gap-1 w-full mb-1 px-1">
+                          <div className="w-[45%] h-[20px] bg-white border border-red-600 flex items-center relative box-border print:border-red-600 print:-webkit-print-color-adjust: exact">
+                            <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-red-600 print:bg-red-600"></div>
+                            <div className="pl-4 pr-1 text-center font-bold uppercase text-[9px] truncate w-full whitespace-nowrap overflow-hidden text-black">
+                              {pelea.rojo_apellido || '\u00A0'}
+                            </div>
+                          </div>
+                          <div className="w-[10%] text-center text-[7px] font-black text-black">VS</div>
+                          <div className="w-[45%] h-[20px] bg-white border border-blue-600 flex items-center relative box-border print:border-blue-600 print:-webkit-print-color-adjust: exact">
+                            <div className="absolute right-0 top-0 bottom-0 w-2.5 bg-blue-600 print:bg-blue-600"></div>
+                            <div className="pr-4 pl-1 text-center font-bold uppercase text-[9px] truncate w-full whitespace-nowrap overflow-hidden text-black">
+                              {pelea.azul_apellido || '\u00A0'}
+                            </div>
+                          </div>
                         </div>
-                        <div className="w-[10%] text-center font-bold text-[7px] text-black self-end pb-0.5">vs</div>
-                        <div className="w-[45%] border-b-2 border-blue-500 pb-0.5 text-center font-bold uppercase text-[9px] text-[#222] print:border-blue-500 print:-webkit-print-color-adjust: exact overflow-hidden truncate min-h-[18px]">
-                          {pelea.azul_apellido || '\u00A0'}
-                        </div>
-                      </div>
-                    </div>
 
-                    <div className="flex-1 px-3 mt-2 mb-1 flex flex-col justify-center">
-                      <div className="grid grid-cols-[1fr_30px_1fr] gap-x-3 gap-y-2.5 items-center">
-                        <div className="flex flex-col gap-2.5 justify-center">
-                          {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`border-b ${i === 4 ? 'border-[#000] border-b-2 mt-2' : 'border-black'} h-[14px] w-full`}></div>)}
+                        <div className="flex-1 px-4 mt-0.5">
+                          <div className="grid grid-cols-[1fr_30px_1fr] gap-2 items-center h-full pb-1">
+                            <div className="flex flex-col gap-1 h-full pt-0.5">
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full mt-1 bg-white print:-webkit-print-color-adjust: exact"></div>
+                            </div>
+                            <div className="flex flex-col gap-1 font-black text-[8px] text-black text-center h-full pt-0.5 justify-start">
+                              <div className="h-[18px] flex items-center justify-center">R1</div>
+                              <div className="h-[18px] flex items-center justify-center">R2</div>
+                              <div className="h-[18px] flex items-center justify-center">R3</div>
+                              <div className="h-[18px] flex items-center justify-center">R4</div>
+                              <div className="h-[18px] flex items-center justify-center mt-1 leading-none text-[6.5px]">TOTAL</div>
+                            </div>
+                            <div className="flex flex-col gap-1 h-full pt-0.5">
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full bg-white print:-webkit-print-color-adjust: exact"></div>
+                              <div className="border border-[#111] h-[18px] w-full mt-1 bg-white print:-webkit-print-color-adjust: exact"></div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex flex-col gap-2.5 font-bold text-[8px] text-black text-center justify-center">
-                          {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`h-[14px] flex items-end justify-center ${i === 4 ? 'mt-2 font-bold text-black text-[6.5px]' : ''}`}>{r}</div>)}
-                        </div>
-                        <div className="flex flex-col gap-2.5 justify-center">
-                          {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`border-b ${i === 4 ? 'border-[#000] border-b-2 mt-2' : 'border-black'} h-[14px] w-full`}></div>)}
-                        </div>
-                      </div>
-                    </div>
 
-                    <div className="w-full mt-auto flex flex-col items-center">
-                      <div className="flex gap-4 mb-6">
-                        {['K.O', 'T.K.O', 'T.K.O.M'].map((x, i) => (
-                          <div key={i} className="flex items-center gap-1"><div className="w-2h-[10px] rounded-sm border border-black h-2.5 w-2.5"></div><span className="text-[7px] text-black font-bold">{x}</span></div>
-                        ))}
-                      </div>
-                      <div className="w-full px-2 mt-1">
-                        <div className="border-b border-black w-full mb-1"></div>
-                        <div className="font-bold text-[7px] text-black uppercase text-center tracking-widest">NOMBRE DEL JUEZ</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* DISEÑO 3: AGRESIVO / ESTILO MMA */}
-                {printDesign === 3 && (
-                  <div className="w-full h-full flex flex-col text-black print:-webkit-print-color-adjust: exact print:bg-white box-border justify-between relative z-10">
-                    <div>
-                      <div className="flex justify-between items-center mb-1 border-b-[2px] border-black pb-1 pt-0.5">
-                        <div className="w-[35%] flex justify-start items-center h-10 gap-2">
-                          {hasLogos ?
-                            <>
-                              {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="h-full w-auto max-w-[45%] object-contain object-left mix-blend-multiply opacity-100 scale-[1.10] origin-left" />}
-                              {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="h-full w-auto max-w-[45%] object-contain object-left mix-blend-multiply opacity-100 scale-[1.10] origin-left" />}
-                            </>
-                            :
-                            <div className="font-black italic text-black text-[12px]">CRAMM</div>
-                          }
+                        <div className="w-full mt-auto mb-0 flex flex-col justify-end">
+                          <div className="flex justify-center gap-2 mb-3 mt-1">
+                            <div className="border border-[#111] px-2 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">K.O</div>
+                            <div className="border border-[#111] px-2 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">T.K.O</div>
+                            <div className="border border-[#111] px-1.5 py-0.5 font-bold text-[8px] text-[#111] leading-none bg-white print:-webkit-print-color-adjust: exact">T.K.O.M</div>
+                          </div>
+                          <div className="font-extrabold text-[8px] text-black uppercase text-left ml-1 mt-0.5">NOMBRE DEL JUEZ</div>
                         </div>
-                        <div className="text-right flex-1 flex flex-col items-end pt-0.5 justify-center">
-                          <div className="font-black uppercase text-black leading-none mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 8, 20, 6) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</div>
-                          <div className="font-black uppercase text-[#d32f2f] tracking-tighter mix-blend-multiply mb-0.5 leading-none text-[12px] text-center w-full">
+                      </div>
+                    )}
+
+                    {/* DISEÑO 2: MINIMALISTA LÍNEAS */}
+                    {printDesign === 2 && (
+                      <div className="w-full h-full flex flex-col px-1 justify-between pb-1 relative z-10">
+                        <div>
+                          <div className="flex justify-between items-center mb-0 border-b border-black pb-1">
+                            <div className="w-[30%] flex gap-1.5 h-7">
+                              {hasLogos ?
+                                <>
+                                  {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-80" />}
+                                  {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="h-full w-auto max-w-[48%] object-contain mix-blend-multiply opacity-80" />}
+                                </>
+                                :
+                                <div className="font-serif italic text-gray-400 text-[10px]">CRAMM</div>
+                              }
+                            </div>
+                            <div className="w-[70%] text-right font-medium flex flex-col justify-end pt-0.5">
+                              <div className="font-bold text-black uppercase tracking-wider mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 8, 20, 6) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</div>
+                              <div className="text-black tracking-widest uppercase" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 7, 25, 5) }}>{formatFriendlyDate(formData.fecha)} | {formData.ciudad}</div>
+                              <div className="text-[9px] text-[#333] tracking-widest uppercase mt-0.5 font-bold min-h-[13px]">
+                                {pelea.tipo_pelea || pelea.ordenEnCategoria ? `${pelea.tipo_pelea} ${pelea.ordenEnCategoria}` : '\u00A0'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="text-center font-bold tracking-[0.2em] mb-1 mt-1 uppercase text-[#222] text-[12px]">
                             {formData.disciplina || 'STRIKING'}
                           </div>
-                          <div className="text-black font-extrabold uppercase tracking-widest mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 6, 25, 5) }}>
-                            {formData.ciudad} - {formatFriendlyDate(formData.fecha)}
+
+                          <div className="w-full flex justify-between px-2 mb-1">
+                            <div className="w-[45%] border-b-2 border-red-500 pb-0.5 text-center font-bold uppercase text-[9px] text-[#222] print:border-red-500 print:-webkit-print-color-adjust: exact overflow-hidden truncate min-h-[18px]">
+                              {pelea.rojo_apellido || '\u00A0'}
+                            </div>
+                            <div className="w-[10%] text-center font-bold text-[7px] text-black self-end pb-0.5">vs</div>
+                            <div className="w-[45%] border-b-2 border-blue-500 pb-0.5 text-center font-bold uppercase text-[9px] text-[#222] print:border-blue-500 print:-webkit-print-color-adjust: exact overflow-hidden truncate min-h-[18px]">
+                              {pelea.azul_apellido || '\u00A0'}
+                            </div>
                           </div>
-                          <div className="font-bold text-[6px] text-black uppercase tracking-widest bg-yellow-400 inline-flex items-center justify-center px-1.5 pt-px print:bg-yellow-400 print:-webkit-print-color-adjust: exact border border-black shadow-[1px_1px_0px_#000] h-[11px] min-w-[40px]">
-                            {pelea.tipo_pelea || pelea.ordenEnCategoria ? `${pelea.tipo_pelea} ${pelea.ordenEnCategoria}` : '\u00A0'}
+                        </div>
+
+                        <div className="flex-1 px-3 mt-1 mb-1 flex flex-col justify-center">
+                          <div className="grid grid-cols-[1fr_30px_1fr] gap-x-3 gap-y-2 items-center">
+                            <div className="flex flex-col gap-2 justify-center">
+                              {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`border-b ${i === 4 ? 'border-[#000] border-b-2 mt-1.5' : 'border-black'} h-[14px] w-full`}></div>)}
+                            </div>
+                            <div className="flex flex-col gap-2 font-bold text-[8px] text-black text-center justify-center">
+                              {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`h-[14px] flex items-end justify-center ${i === 4 ? 'mt-1.5 font-bold text-black text-[6.5px]' : ''}`}>{r}</div>)}
+                            </div>
+                            <div className="flex flex-col gap-2 justify-center">
+                              {['R1', 'R2', 'R3', 'R4', 'TOTAL'].map((r, i) => <div key={i} className={`border-b ${i === 4 ? 'border-[#000] border-b-2 mt-1.5' : 'border-black'} h-[14px] w-full`}></div>)}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="w-full mt-auto flex flex-col items-center">
+                          <div className="flex gap-4 mb-3">
+                            {['K.O', 'T.K.O', 'T.K.O.M'].map((x, i) => (
+                              <div key={i} className="flex items-center gap-1"><div className="w-2h-[10px] rounded-sm border border-black h-2.5 w-2.5"></div><span className="text-[7px] text-black font-bold">{x}</span></div>
+                            ))}
+                          </div>
+                          <div className="w-full px-2 mt-0.5">
+                            <div className="border-b border-black w-full mb-1"></div>
+                            <div className="font-bold text-[7px] text-black uppercase text-center tracking-widest">NOMBRE DEL JUEZ</div>
                           </div>
                         </div>
                       </div>
+                    )}
 
-                      <div className="flex w-full mt-1.5 justify-center gap-1.5">
-                        <div className="w-[45%] bg-[#d32f2f] text-white px-0.5 py-1 text-center font-black uppercase text-[9px] tracking-wider truncate print:bg-[#d32f2f] print:-webkit-print-color-adjust: exact border-[2px] border-black print:border-black shadow-[1.5px_1.5px_0px_#000] min-h-[22px]">
-                          {pelea.rojo_apellido || '\u00A0'}
-                        </div>
-                        <div className="w-[10%] text-center text-[8px] font-black text-black self-center italic leading-none pt-0.5">VS</div>
-                        <div className="w-[45%] bg-[#1976d2] text-white px-0.5 py-1 text-center font-black uppercase text-[9px] tracking-wider truncate print:bg-[#1976d2] print:-webkit-print-color-adjust: exact border-[2px] border-black print:border-black shadow-[1.5px_1.5px_0px_#000] min-h-[22px]">
-                          {pelea.azul_apellido || '\u00A0'}
-                        </div>
-                      </div>
-                    </div>
+                    {/* DISEÑO 3: AGRESIVO / ESTILO MMA */}
+                    {printDesign === 3 && (
+                      <div className="w-full h-full flex flex-col text-black print:-webkit-print-color-adjust: exact print:bg-white box-border justify-between relative z-10">
+                        <div>
+                          <div className="flex justify-between items-center mb-1 border-b-[2px] border-black pb-1 pt-0.5">
+                            <div className="w-[35%] flex justify-start items-center h-9 gap-2">
+                              {hasLogos ?
+                                <>
+                                  {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="h-full w-auto max-w-[45%] object-contain object-left mix-blend-multiply opacity-100 scale-[1.10] origin-left" />}
+                                  {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="h-full w-auto max-w-[45%] object-contain object-left mix-blend-multiply opacity-100 scale-[1.10] origin-left" />}
+                                </>
+                                :
+                                <div className="font-black italic text-black text-[12px]">CRAMM</div>
+                              }
+                            </div>
+                            <div className="text-right flex-1 flex flex-col items-end pt-0.5 justify-center">
+                              <div className="font-black uppercase text-black leading-none mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.nombre_evento, 8, 20, 6) }}>{formData.nombre_evento} {formData.numero_evento ? ` ${formData.numero_evento}` : ''}</div>
+                              <div className="font-black uppercase text-[#d32f2f] tracking-tighter mix-blend-multiply mb-0.5 leading-none text-[12px] text-center w-full">
+                                {formData.disciplina || 'STRIKING'}
+                              </div>
+                              <div className="text-black font-extrabold uppercase tracking-widest mb-0.5" style={{ fontSize: getAdjustedFontSize(formData.ciudad, 6, 25, 5) }}>
+                                {formData.ciudad} - {formatFriendlyDate(formData.fecha)}
+                              </div>
+                              <div className="font-bold text-[6px] text-black uppercase tracking-widest bg-yellow-400 inline-flex items-center justify-center px-1.5 pt-px print:bg-yellow-400 print:-webkit-print-color-adjust: exact border border-black shadow-[1px_1px_0px_#000] h-[11px] min-w-[40px]">
+                                {pelea.tipo_pelea || pelea.ordenEnCategoria ? `${pelea.tipo_pelea} ${pelea.ordenEnCategoria}` : '\u00A0'}
+                              </div>
+                            </div>
+                          </div>
 
-                    <div className="flex-1 mt-2 flex flex-col justify-center gap-2 px-1">
-                      {['R1', 'R2', 'R3', 'R4'].map((r, i) => (
-                        <div key={i} className="grid grid-cols-[1fr_30px_1fr] gap-x-3 items-center">
-                          <div className="border-[2px] border-black bg-white h-[18px] w-full shadow-[1.5px_1.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
-                          <div className="h-[18px] bg-black text-white flex items-center justify-center rounded-sm text-[9px] font-black print:bg-black print:text-white print:-webkit-print-color-adjust: exact tracking-tighter">{r}</div>
-                          <div className="border-[2px] border-black bg-white h-[18px] w-full shadow-[1.5px_1.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
+                          <div className="flex w-full mt-1 justify-center gap-1.5">
+                            <div className="w-[45%] bg-[#d32f2f] text-white px-0.5 py-1 text-center font-black uppercase text-[9px] tracking-wider truncate print:bg-[#d32f2f] print:-webkit-print-color-adjust: exact border-[2px] border-black print:border-black shadow-[1.5px_1.5px_0px_#000] min-h-[21px]">
+                              {pelea.rojo_apellido || '\u00A0'}
+                            </div>
+                            <div className="w-[10%] text-center text-[8px] font-black text-black self-center italic leading-none pt-0.5">VS</div>
+                            <div className="w-[45%] bg-[#1976d2] text-white px-0.5 py-1 text-center font-black uppercase text-[9px] tracking-wider truncate print:bg-[#1976d2] print:-webkit-print-color-adjust: exact border-[2px] border-black print:border-black shadow-[1.5px_1.5px_0px_#000] min-h-[21px]">
+                              {pelea.azul_apellido || '\u00A0'}
+                            </div>
+                          </div>
                         </div>
-                      ))}
-                      <div className="grid grid-cols-[1fr_30px_1fr] gap-x-3 items-center mt-1">
-                        <div className="border-[2px] border-black bg-white h-[18px] w-full shadow-[2.5px_2.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
-                        <div className="h-[18px] bg-black text-white flex items-center justify-center rounded-sm text-[5px] font-black leading-none print:bg-black print:text-white print:-webkit-print-color-adjust: exact px-px">TOTAL</div>
-                        <div className="border-[2px] border-black bg-white h-[18px] w-full shadow-[2.5px_2.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
-                      </div>
-                    </div>
 
-                    <div className="w-[calc(100%+12px)] mt-auto mx-[-6px] flex flex-col px-3 border-t-[2px] border-black pt-2 pb-1.5 bg-gray-50 print:bg-gray-50 print:-webkit-print-color-adjust: exact">
-                      <div className="flex gap-2 w-full justify-center mb-6">
-                        {['K.O', 'T.K.O', 'T.K.O.M'].map((x, i) => (
-                          <div key={i} className="bg-white border-2 border-black px-1.5 py-0.5 font-black text-[7px] text-black shadow-[1.5px_1.5px_0px_#000] print:-webkit-print-color-adjust: exact">{x}</div>
-                        ))}
+                        <div className="flex-1 mt-1.5 flex flex-col justify-center gap-1.5 px-1">
+                          {['R1', 'R2', 'R3', 'R4'].map((r, i) => (
+                            <div key={i} className="grid grid-cols-[1fr_30px_1fr] gap-x-3 items-center">
+                              <div className="border-[2px] border-black bg-white h-[17px] w-full shadow-[1.5px_1.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
+                              <div className="h-[17px] bg-black text-white flex items-center justify-center rounded-sm text-[9px] font-black print:bg-black print:text-white print:-webkit-print-color-adjust: exact tracking-tighter">{r}</div>
+                              <div className="border-[2px] border-black bg-white h-[17px] w-full shadow-[1.5px_1.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
+                            </div>
+                          ))}
+                          <div className="grid grid-cols-[1fr_30px_1fr] gap-x-3 items-center mt-0.5">
+                            <div className="border-[2px] border-black bg-white h-[17px] w-full shadow-[2.5px_2.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
+                            <div className="h-[17px] bg-black text-white flex items-center justify-center rounded-sm text-[5px] font-black leading-none print:bg-black print:text-white print:-webkit-print-color-adjust: exact px-px">TOTAL</div>
+                            <div className="border-[2px] border-black bg-white h-[17px] w-full shadow-[2.5px_2.5px_0px_#000] print:border-black print:-webkit-print-color-adjust: exact"></div>
+                          </div>
+                        </div>
+
+                        <div className="w-[calc(100%+12px)] mt-auto mx-[-6px] flex flex-col px-3 border-t-[2px] border-black pt-1.5 pb-1.5 bg-gray-50 print:bg-gray-50 print:-webkit-print-color-adjust: exact">
+                          <div className="flex gap-2 w-full justify-center mb-3">
+                            {['K.O', 'T.K.O', 'T.K.O.M'].map((x, i) => (
+                              <div key={i} className="bg-white border-2 border-black px-1.5 py-0.5 font-black text-[7px] text-black shadow-[1.5px_1.5px_0px_#000] print:-webkit-print-color-adjust: exact">{x}</div>
+                            ))}
+                          </div>
+                          <div className="w-full flex justify-between items-end px-1 mt-0.5">
+                            <div className="font-extrabold text-[7px] text-black uppercase">NOMBRE DEL JUEZ</div>
+                            <div className="border-b-[2px] border-black w-28 border-solid"></div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="w-full flex justify-between items-end px-1 mt-0.5">
-                        <div className="font-extrabold text-[7px] text-black uppercase">NOMBRE DEL JUEZ</div>
-                        <div className="border-b-[2px] border-black w-28 border-solid"></div>
-                      </div>
-                    </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )
-          })}
+                )
+              })}
+            </div>
+          </div>
         </div>
       )
     }
 
     return (
       <div className="impresion-preview-wrapper bg-gray-500 font-sans min-h-screen print:bg-white print:min-h-0 print:p-0">
-        <div className="no-print fixed top-0 left-0 right-0 bg-gray-800 text-white flex flex-col z-50 shadow-md">
-          <div className="flex justify-between items-center p-3 border-b border-gray-700">
-            <div>
-              <h2 className="m-0 text-md font-bold ml-2">Vista Previa de Impresión</h2>
-              <p className="text-xs text-gray-400 ml-2 mt-0.5 text-ellipsis max-w-[400px] whitespace-nowrap overflow-hidden">
-                Escoge el diseño deseado. Asegúrate de desactivar "Márgenes" en el menú de impresión y activar "Gráficos de Fondo".
+        <div className="no-print sticky top-0 bg-gray-800 text-white flex flex-col z-50 shadow-md">
+          <div className="flex flex-col sm:flex-row justify-between items-center p-3 gap-2.5 border-b border-gray-700">
+            <div className="text-center sm:text-left min-w-0 w-full sm:w-auto">
+              <h2 className="m-0 text-sm sm:text-base font-bold sm:ml-2">Vista Previa de Impresión</h2>
+              <p className="text-[11px] sm:text-xs text-gray-400 sm:ml-2 mt-0.5">
+                Escoge el diseño deseado. En impresión, activa "Gráficos de fondo" y usa tamaño Carta.
               </p>
             </div>
-            <div className="flex gap-3 shrink-0">
-              <button onClick={() => setIsPrintMode(false)} className="bg-gray-600 hover:bg-gray-500 px-5 py-2 rounded text-sm font-bold text-white transition-colors cursor-pointer border-none">Volver</button>
-              <button onClick={() => window.print()} className="bg-[#b91d22] hover:bg-[#a0181d] px-6 py-2 rounded text-sm font-bold text-white transition-colors shadow-lg cursor-pointer border-none flex items-center gap-2"><span className="material-symbols-outlined text-base">print</span> IMPRIMIR AHORA</button>
+            <div className="flex flex-wrap justify-center gap-2 shrink-0 w-full sm:w-auto">
+              {canTogglePrintZoom && (
+                <button
+                  type="button"
+                  onClick={() => setSheetZoomMode(prev => prev === 'fit' ? 'width' : 'fit')}
+                  className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-xs font-semibold text-gray-100 transition-colors cursor-pointer border border-gray-600 flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-sm">{sheetZoomMode === 'fit' ? 'zoom_in' : 'fit_screen'}</span>
+                  {sheetZoomMode === 'fit' ? 'Tamaño real' : 'Ajustar hoja'}
+                </button>
+              )}
+              <button onClick={() => setIsPrintMode(false)} className="bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer border-none">Volver</button>
+              <button onClick={() => window.print()} className="bg-[#b91d22] hover:bg-[#a0181d] px-4 sm:px-6 py-2 rounded text-xs sm:text-sm font-bold text-white transition-colors shadow-lg cursor-pointer border-none flex items-center gap-1.5"><span className="material-symbols-outlined text-base">print</span> IMPRIMIR AHORA</button>
             </div>
           </div>
 
           {/* Opciones de Plantilla */}
-          <div className="bg-gray-900 py-2.5 px-5 flex justify-center items-center gap-6 shadow-inner">
-            <span className="font-bold text-xs text-gray-400 uppercase tracking-widest">Modelo de Hoja:</span>
+          <div className="bg-gray-900 py-2 px-3 sm:px-5 flex flex-wrap justify-center items-center gap-x-5 gap-y-2 shadow-inner">
+            <span className="font-bold text-[11px] sm:text-xs text-gray-400 uppercase tracking-widest">Modelo de Hoja:</span>
 
-            <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors group">
+            <label className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors group">
               <input type="radio" value={1} checked={printDesign === 1} onChange={() => setPrintDesign(1)} className="w-4 h-4 accent-red-500 cursor-pointer" />
-              <span className={`text-sm font-semibold transition-colors ${printDesign === 1 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>1. Clásico</span>
+              <span className={`text-xs sm:text-sm font-semibold transition-colors ${printDesign === 1 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>1. Clásico</span>
             </label>
 
-            <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors group">
+            <label className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors group">
               <input type="radio" value={2} checked={printDesign === 2} onChange={() => setPrintDesign(2)} className="w-4 h-4 accent-red-500 cursor-pointer" />
-              <span className={`text-sm font-semibold transition-colors ${printDesign === 2 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>2. Premium Minimalista</span>
+              <span className={`text-xs sm:text-sm font-semibold transition-colors ${printDesign === 2 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>2. Premium Minimalista</span>
             </label>
 
-            <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors group">
+            <label className="flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors group">
               <input type="radio" value={3} checked={printDesign === 3} onChange={() => setPrintDesign(3)} className="w-4 h-4 accent-red-500 cursor-pointer" />
-              <span className={`text-sm font-semibold transition-colors ${printDesign === 3 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>3. Agresivo Oscuro</span>
+              <span className={`text-xs sm:text-sm font-semibold transition-colors ${printDesign === 3 ? 'text-white' : 'text-gray-400 group-hover:text-gray-200'}`}>3. Agresivo Oscuro</span>
             </label>
           </div>
         </div>
-        <div className="pt-32 pb-10 print:p-0 print:m-0">
+        <div className="py-5 sm:py-8 px-2 sm:px-6 print:p-0 print:m-0">
           {hojasHTML}
         </div>
       </div>
@@ -1378,9 +1432,9 @@ function App() {
     }
 
     return (
-      <div className="bg-gray-100 min-h-screen print:bg-white print:p-0">
+      <div className="checklist-mode-wrapper bg-gray-100 min-h-screen print:bg-white print:min-h-0 print:p-0">
         {/* Nav Bar */}
-        <div className="no-print fixed top-0 left-0 right-0 bg-[#1a1a1a] text-white flex flex-col sm:flex-row justify-between items-center p-3 sm:p-4 z-[100] shadow-lg border-b border-red-600 gap-3">
+        <div className="no-print sticky top-0 bg-[#1a1a1a] text-white flex flex-col sm:flex-row justify-between items-center p-3 sm:p-4 z-[100] shadow-lg border-b border-red-600 gap-3">
           <h2 className="m-0 font-black text-sm sm:text-lg tracking-widest text-red-500 uppercase text-center sm:text-left truncate w-full sm:w-auto">Lista de Chequeo</h2>
           <div className="flex gap-2 sm:gap-3 w-full sm:w-auto justify-center">
             <button onClick={() => setIsChecklistMode(false)} className="bg-gray-700 hover:bg-gray-600 px-4 sm:px-5 py-2 rounded font-bold transition-all text-[11px] sm:text-sm uppercase cursor-pointer border-none text-white whitespace-nowrap">← Volver</button>
@@ -1390,39 +1444,39 @@ function App() {
           </div>
         </div>
 
-        <div className="pt-24 pb-10 px-4 print-container">
+        <div className="py-5 sm:py-8 px-3 sm:px-4 print:p-0 print:m-0 print-container">
           {paginas.map((grupo, pIdx) => (
-            <div key={`page-${pIdx}`} className={`${pIdx > 0 ? 'print:pt-8' : ''} ${pIdx < paginas.length - 1 ? 'print:page-break-after-always mb-12 print:mb-0' : ''}`}>
+            <div key={`page-${pIdx}`} className={`checklist-page ${pIdx > 0 ? 'print:pt-4' : ''} ${pIdx < paginas.length - 1 ? 'print:break-after-page mb-10 print:mb-0' : ''}`}>
               {/* Header imprimible - Se repite en cada página */}
-              <div className="bg-white border-2 border-black p-5 mb-6 rounded-md shadow-sm flex items-center justify-between">
-                <div className="w-[110px] h-[85px] flex items-center justify-center">
+              <div className="bg-white border-2 border-black p-3 sm:p-5 print:p-3 mb-4 sm:mb-6 print:mb-3 rounded-md shadow-sm flex items-center justify-between gap-2">
+                <div className="w-14 h-12 sm:w-[110px] sm:h-[85px] print:w-[90px] print:h-[65px] flex items-center justify-center shrink-0">
                   {logo1UrlFinal && <img src={logo1UrlFinal} alt="L1" className="max-h-full max-w-full object-contain" />}
                 </div>
-                <div className="text-center">
-                  <h1 className="text-xl font-black text-black uppercase mb-1">{formData.nombre_evento} {formData.numero_evento ? `#${formData.numero_evento}` : ''}</h1>
-                  <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">{formatFriendlyDate(formData.fecha)} | {formData.ciudad}</p>
-                  <div className="mt-2 text-[11px] font-black text-red-600 border border-red-600 inline-block px-4 py-1 rounded-sm uppercase">
+                <div className="text-center min-w-0 flex-1">
+                  <h1 className="text-sm sm:text-xl print:text-lg font-black text-black uppercase mb-1 leading-tight">{formData.nombre_evento} {formData.numero_evento ? `#${formData.numero_evento}` : ''}</h1>
+                  <p className="text-[11px] sm:text-sm print:text-xs font-bold text-gray-600 uppercase tracking-wider sm:tracking-widest">{formatFriendlyDate(formData.fecha)} | {formData.ciudad}</p>
+                  <div className="mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] font-black text-red-600 border border-red-600 inline-block px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-sm uppercase">
                     Lista de Chequeo de Peleadores {paginas.length > 1 ? `(Pág. ${pIdx + 1}/${paginas.length})` : ''}
                   </div>
                 </div>
-                <div className="w-[110px] h-[85px] flex items-center justify-center">
+                <div className="w-14 h-12 sm:w-[110px] sm:h-[85px] print:w-[90px] print:h-[65px] flex items-center justify-center shrink-0">
                   {logo2UrlFinal && <img src={logo2UrlFinal} alt="L2" className="max-h-full max-w-full object-contain" />}
                 </div>
               </div>
 
               {/* Grid de tarjetas por pelea */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 print:gap-1.5">
                 {grupo.map((pelea, idxInGroup) => {
                   const globalIdx = pIdx * peleasPorPagina + idxInGroup;
                   return (
-                    <div key={`checklist-${globalIdx}`} className="bg-white border-2 border-black rounded-sm overflow-hidden">
+                    <div key={`checklist-${globalIdx}`} className="bg-white border-2 border-black rounded-sm overflow-hidden print:break-inside-avoid">
                       {/* Header pelea */}
-                      <div className="bg-black text-white px-4 py-1.5 flex justify-between items-center">
+                      <div className="bg-black text-white px-4 py-1.5 print:py-1 flex justify-between items-center">
                         <span className="font-bold text-[12px] sm:text-[13px] uppercase tracking-wider truncate mr-2">{pelea.tipo_pelea}</span>
                         <span className="bg-red-600 px-2 py-0.5 text-[10px] sm:text-[11px] font-black italic whitespace-nowrap">PELEA #{globalIdx + 1}</span>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 divide-y-2 md:divide-y-0 md:divide-x-2 divide-black">
+                      <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 divide-y-2 md:divide-y-0 md:divide-x-2 print:divide-y-0 print:divide-x-2 divide-black">
                         {/* Esquina Roja */}
                         <div className="p-2">
                           <div className="flex items-center gap-2 mb-1">
@@ -1485,8 +1539,8 @@ function App() {
     });
 
     return (
-      <div className="control-mode-wrapper bg-gray-100 min-h-screen print:bg-white print:p-0">
-        <div className="no-print fixed top-0 left-0 right-0 bg-[#1a1a1a] text-white flex flex-col sm:flex-row justify-between items-center p-3 sm:p-4 z-[100] shadow-lg border-b border-red-600 gap-3">
+      <div className="control-mode-wrapper bg-gray-100 min-h-screen print:bg-white print:min-h-0 print:p-0">
+        <div className="no-print sticky top-0 bg-[#1a1a1a] text-white flex flex-col sm:flex-row justify-between items-center p-3 sm:p-4 z-[100] shadow-lg border-b border-red-600 gap-3">
           <h2 className="m-0 font-black text-sm sm:text-lg tracking-widest text-red-500 uppercase text-center sm:text-left truncate w-full sm:w-auto">Hoja de Control de Resultados</h2>
           <div className="flex gap-2 sm:gap-3 w-full sm:w-auto justify-center">
             <button onClick={() => setIsControlMode(false)} className="bg-gray-700 hover:bg-gray-600 px-4 sm:px-5 py-2 rounded font-bold transition-all text-[11px] sm:text-sm uppercase cursor-pointer border-none text-white whitespace-nowrap">← Volver</button>
@@ -1494,18 +1548,18 @@ function App() {
           </div>
         </div>
 
-        <div className="pt-24 pb-10 px-4 print:pt-2 print:pb-0 print:px-2 print-container">
+        <div className="py-5 sm:py-8 px-3 sm:px-4 print:pt-2 print:pb-0 print:px-2 print-container">
           {/* Header Imprimible */}
-          <div className="bg-white border-2 border-black p-6 mb-6 print:p-2 print:mb-1 rounded-md shadow-sm flex items-center justify-between">
-            <div className="w-[130px] h-[100px] print:h-[70px] flex items-center justify-center">
+          <div className="bg-white border-2 border-black p-3 sm:p-6 mb-4 sm:mb-6 print:p-2 print:mb-1 rounded-md shadow-sm flex items-center justify-between gap-2">
+            <div className="w-16 h-14 sm:w-[130px] sm:h-[100px] print:w-[110px] print:h-[70px] flex items-center justify-center shrink-0">
               {logo1UrlFinal && <img src={logo1UrlFinal} alt="Logo 1" className="max-h-full max-w-full object-contain" />}
             </div>
-            <div className="text-center">
-              <h1 className="text-2xl print:text-xl font-black text-black uppercase mb-1">{formData.nombre_evento} {formData.numero_evento ? `#${formData.numero_evento}` : ''}</h1>
-              <p className="text-sm print:text-xs font-bold text-gray-600 uppercase tracking-widest">{formatFriendlyDate(formData.fecha)} | {formData.ciudad} | {formData.disciplina}</p>
-              <div className="mt-2 print:mt-1 text-[11px] font-black text-red-600 border border-red-600 inline-block px-4 py-1 rounded-sm uppercase">Control de Resultados</div>
+            <div className="text-center min-w-0 flex-1">
+              <h1 className="text-sm sm:text-2xl print:text-xl font-black text-black uppercase mb-1 leading-tight">{formData.nombre_evento} {formData.numero_evento ? `#${formData.numero_evento}` : ''}</h1>
+              <p className="text-[11px] sm:text-sm print:text-xs font-bold text-gray-600 uppercase tracking-wider sm:tracking-widest">{formatFriendlyDate(formData.fecha)} | {formData.ciudad} | {formData.disciplina}</p>
+              <div className="mt-1.5 sm:mt-2 print:mt-1 text-[10px] sm:text-[11px] font-black text-red-600 border border-red-600 inline-block px-2.5 sm:px-4 py-0.5 sm:py-1 rounded-sm uppercase">Control de Resultados</div>
             </div>
-            <div className="w-[130px] h-[100px] print:h-[70px] flex items-center justify-center">
+            <div className="w-16 h-14 sm:w-[130px] sm:h-[100px] print:w-[110px] print:h-[70px] flex items-center justify-center shrink-0">
               {logo2UrlFinal && <img src={logo2UrlFinal} alt="Logo 2" className="max-h-full max-w-full object-contain" />}
             </div>
           </div>
@@ -1513,7 +1567,7 @@ function App() {
           {/* Grid de Tarjetas de Peleas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-2 print:gap-2">
             {flattenPeleas.map((pelea, idx) => (
-              <div key={`control-card-${idx}`} className="bg-white border-2 border-black rounded-sm flex flex-col relative min-h-[300px] print:h-[240px] print:break-inside-avoid overflow-hidden">
+              <div key={`control-card-${idx}`} className="bg-white border-2 border-black rounded-sm flex flex-col relative min-h-[260px] sm:min-h-[300px] print:min-h-0 print:h-[230px] print:break-inside-avoid overflow-hidden">
                 {/* Background Watermark for Control Sheet too */}
                 {watermarkUrlFinal && (
                   <div className="absolute inset-0 flex items-center justify-center opacity-[0.05] pointer-events-none z-0 grayscale">
@@ -1603,6 +1657,7 @@ function App() {
 
     const totalPaginas = Math.ceil(flattenPeleas.length / 2) || 1;
     const hojasHTML = [];
+    const { scale: resultSheetScale, canToggleZoom: canToggleResultZoom } = getSheetMetrics(viewportSize.w < 640 ? 115 : 85);
 
     for (let i = 0; i < totalPaginas; i++) {
       const peleasPagina = flattenPeleas.slice(i * 2, (i + 1) * 2);
@@ -1610,7 +1665,9 @@ function App() {
       while (peleasPagina.length < 2) peleasPagina.push(null);
 
       hojasHTML.push(
-        <div key={`pagina-res-${i}`} className="hoja-resultado-carta">
+        <div key={`pagina-res-${i}`} className="sheet-scale-outer" style={{ '--sheet-scale': resultSheetScale }}>
+          <div className="sheet-scale-inner">
+            <div className="hoja-resultado-carta">
           {peleasPagina.map((pelea, idx) => (
             <div key={`result-card-${i}-${idx}`} style={{ flex: '1', border: '4px solid black', padding: '20px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', background: 'white', position: 'relative' }}>
               {pelea ? (
@@ -1696,15 +1753,27 @@ function App() {
               )}
             </div>
           ))}
+            </div>
+          </div>
         </div>
       );
     }
 
     return (
-      <div className="resultado-wrapper bg-[#1a1a1a] min-h-screen">
-        <div className="no-print fixed top-0 left-0 right-0 bg-[#222] text-white p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-center z-50 border-b border-black shadow-[0_4px_12px_rgba(0,0,0,0.4)] gap-3">
+      <div className="resultado-wrapper bg-[#1a1a1a] min-h-screen print:bg-white print:min-h-0 print:p-0">
+        <div className="no-print sticky top-0 bg-[#222] text-white p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-center z-50 border-b border-black shadow-[0_4px_12px_rgba(0,0,0,0.4)] gap-3">
           <h2 className="m-0 text-[14px] sm:text-[18px] font-black tracking-widest text-[#ef4444] uppercase text-center sm:text-left">Tarjetas de Resultado</h2>
-          <div className="flex gap-2 sm:gap-3 w-full sm:w-auto justify-center">
+          <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto justify-center">
+            {canToggleResultZoom && (
+              <button
+                type="button"
+                onClick={() => setSheetZoomMode(prev => prev === 'fit' ? 'width' : 'fit')}
+                className="bg-[#333] hover:bg-[#444] border border-white/15 text-gray-100 px-3 py-2 rounded-md font-semibold cursor-pointer text-[11px] sm:text-[12px] flex items-center gap-1 whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-sm">{sheetZoomMode === 'fit' ? 'zoom_in' : 'fit_screen'}</span>
+                {sheetZoomMode === 'fit' ? 'Tamaño real' : 'Ajustar hoja'}
+              </button>
+            )}
             <button onClick={() => setIsResultMode(false)} className="bg-[#444] border-none text-white px-4 sm:px-5 py-2 rounded-md font-bold cursor-pointer uppercase tracking-wider text-[11px] sm:text-[13px] whitespace-nowrap">
               ← Regresar
             </button>
@@ -1713,7 +1782,7 @@ function App() {
             </button>
           </div>
         </div>
-        <div className="resultado-content pt-[100px] pb-[40px] print:p-0 print:m-0">
+        <div className="resultado-content py-5 sm:py-8 px-2 sm:px-6 print:p-0 print:m-0">
           {hojasHTML}
         </div>
       </div>
