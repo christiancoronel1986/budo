@@ -386,6 +386,7 @@ function App() {
     setCategorias(reconstruidoCategorias.length > 0 ? reconstruidoCategorias : [{ id: Date.now(), tipo: '', cant: 1 }]);
     setSavedEventId(evento.id);
     setEditingEventId(evento.id);
+    setStatus({ type: '', message: '' });
 
     setIsHistoryMode(false);
 
@@ -705,10 +706,18 @@ function App() {
 
       if (targetEventId) {
         // ACTUALIZAR EVENTO EXISTENTE EN SUPABASE
-        const { error: errUpdate } = await supabase.from('eventos').update(payloadEvento).eq('id', targetEventId)
+        const { data: updatedEventos, error: errUpdate } = await supabase
+          .from('eventos')
+          .update(payloadEvento)
+          .eq('id', targetEventId)
+          .select('id')
         if (errUpdate) throw errUpdate
+        if (!updatedEventos || updatedEventos.length === 0) {
+          throw new Error('No se actualizó el evento en Supabase (verifica la política RLS de UPDATE en la tabla "eventos").')
+        }
         // Borrar peleas anteriores para reinsertar el nuevo conjunto de peleas
-        await supabase.from('peleas').delete().eq('evento_id', targetEventId)
+        const { error: errDelPeleas } = await supabase.from('peleas').delete().eq('evento_id', targetEventId)
+        if (errDelPeleas) throw errDelPeleas
       } else {
         // CREAR NUEVO EVENTO EN SUPABASE
         const { data: dbEventos, error: errEventos } = await supabase.from('eventos').insert([payloadEvento]).select()
@@ -745,7 +754,8 @@ function App() {
 
     } catch (err) {
       console.error("Error Paso Final:", err)
-      setStatus({ type: 'error', message: 'Error de base de datos de subida total: ' + err.message })
+      setStatus({ type: 'error', message: 'Error al guardar en base de datos: ' + err.message })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
@@ -753,28 +763,29 @@ function App() {
   // --------- FUNCIÓN DE LIMPIEZA DE BASE DE DATOS ---------
   const cleanupEvento = async (eventoId) => {
     if (!eventoId) return
-    try {
-      // 1. Obtener el evento para extraer URLs de logos
-      const { data: eventoData } = await supabase.from('eventos').select('logo_url, logo2_url, watermark_url').eq('id', eventoId).single()
+    // 1. Obtener el evento para extraer URLs de logos
+    const { data: eventoData } = await supabase.from('eventos').select('logo_url, logo2_url, watermark_url').eq('id', eventoId).single()
 
-      // 2. Borrar peleas asociadas
-      await supabase.from('peleas').delete().eq('evento_id', eventoId)
+    // 2. Borrar peleas asociadas
+    const { error: errDelPeleas } = await supabase.from('peleas').delete().eq('evento_id', eventoId)
+    if (errDelPeleas) throw errDelPeleas
 
-      // 3. Borrar el evento
-      await supabase.from('eventos').delete().eq('id', eventoId)
+    // 3. Borrar el evento
+    const { data: deletedEventos, error: errDelEvento } = await supabase.from('eventos').delete().eq('id', eventoId).select('id')
+    if (errDelEvento) throw errDelEvento
+    if (!deletedEventos || deletedEventos.length === 0) {
+      throw new Error('No se eliminó el evento en Supabase (verifica la política RLS de DELETE en la tabla "eventos").')
+    }
 
-      // 4. Borrar imágenes del Storage si fueron subidas (no URLs externas)
-      if (eventoData) {
-        const supabaseStorageBase = supabase.storage.from('logos')
-        const urlsToDelete = [eventoData.logo_url, eventoData.logo2_url, eventoData.watermark_url]
-          .filter(url => url && url.includes('/storage/v1/object/public/logos/'))
-          .map(url => url.split('/storage/v1/object/public/logos/')[1])
-        if (urlsToDelete.length > 0) {
-          await supabaseStorageBase.remove(urlsToDelete)
-        }
+    // 4. Borrar imágenes del Storage si fueron subidas (no URLs externas)
+    if (eventoData) {
+      const supabaseStorageBase = supabase.storage.from('logos')
+      const urlsToDelete = [eventoData.logo_url, eventoData.logo2_url, eventoData.watermark_url]
+        .filter(url => url && url.includes('/storage/v1/object/public/logos/'))
+        .map(url => url.split('/storage/v1/object/public/logos/')[1])
+      if (urlsToDelete.length > 0) {
+        await supabaseStorageBase.remove(urlsToDelete)
       }
-    } catch (err) {
-      console.error('Error al limpiar evento:', err)
     }
   }
 
