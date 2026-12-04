@@ -868,7 +868,7 @@ function App() {
                           value={pelea.rojo_nombre}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'rojo_nombre', e.target.value)}
                           placeholder="NOMBRE"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
                         />
                       </div>
                       <div>
@@ -877,7 +877,7 @@ function App() {
                           value={pelea.rojo_apellido}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'rojo_apellido', e.target.value)}
                           placeholder="APELLIDO"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
                         />
                       </div>
                       <div>
@@ -886,7 +886,7 @@ function App() {
                           value={pelea.rojo_apodo}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'rojo_apodo', e.target.value)}
                           placeholder="APODO"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#e74c3c] focus:border-[#e74c3c] bg-white transition-all uppercase"
                         />
                       </div>
                     </div>
@@ -907,7 +907,7 @@ function App() {
                           value={pelea.azul_nombre}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'azul_nombre', e.target.value)}
                           placeholder="NOMBRE"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
                         />
                       </div>
                       <div>
@@ -916,7 +916,7 @@ function App() {
                           value={pelea.azul_apellido}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'azul_apellido', e.target.value)}
                           placeholder="APELLIDO"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
                         />
                       </div>
                       <div>
@@ -925,7 +925,7 @@ function App() {
                           value={pelea.azul_apodo}
                           onChange={(e) => handlePeleaChange(indiceLogicoDeGrupo, indexEnSuGrupo, 'azul_apodo', e.target.value)}
                           placeholder="APODO"
-                          className="w-full px-3 py-2 text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
+                          className="w-full px-3 py-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none focus:ring-1 focus:ring-[#3498db] focus:border-[#3498db] bg-white transition-all uppercase"
                         />
                       </div>
                     </div>
@@ -976,26 +976,26 @@ function App() {
           </div>
 
           {/* Panel Derecho: Logos */}
-          <div className="bg-[#f8f9fa] border border-[#e1e8f0] p-5 rounded-md shadow-sm">
+          <div className="bg-[#f8f9fa] border border-[#e1e8f0] p-4 sm:p-5 rounded-md shadow-sm">
             <h3 className="text-[13px] uppercase text-[#888] font-bold tracking-widest mb-3 flex items-center gap-2"><span className="material-symbols-outlined text-lg">image</span> Elementos Gráficos</h3>
-            <div className="flex gap-4 items-start">
+            <div className="grid grid-cols-3 gap-2.5 sm:flex sm:gap-4 items-end">
               <div className="flex flex-col items-center gap-1">
-                <span className="text-xs font-bold text-[#555]">LOGO 1</span>
-                <div className="w-[100px] h-[100px] border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden">
+                <span className="text-[11px] sm:text-xs font-bold text-[#555] text-center">LOGO 1</span>
+                <div className="w-full max-w-[100px] sm:w-[100px] aspect-square border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden p-1">
                   {(logoMode === 'cramm' || (logoMode === 'url' && logoUrlInput) || (logoMode === 'file' && logoFile)) ?
                     <img src={logoMode === 'cramm' ? '/logo_cramm.png' : (logoMode === 'url' ? logoUrlInput : URL.createObjectURL(logoFile))} alt="L1" className="max-w-full max-h-full object-contain" /> : <span className="text-xs text-gray-400">Ninguno</span>}
                 </div>
               </div>
               <div className="flex flex-col items-center gap-1">
-                <span className="text-xs font-bold text-[#555]">LOGO 2</span>
-                <div className="w-[100px] h-[100px] border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden">
+                <span className="text-[11px] sm:text-xs font-bold text-[#555] text-center">LOGO 2</span>
+                <div className="w-full max-w-[100px] sm:w-[100px] aspect-square border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden p-1">
                   {(logo2Mode === 'cramm' || (logo2Mode === 'url' && logo2UrlInput) || (logo2Mode === 'file' && logo2File)) ?
                     <img src={logo2Mode === 'cramm' ? '/logo_cramm.png' : (logo2Mode === 'url' ? logo2UrlInput : URL.createObjectURL(logo2File))} alt="L2" className="max-w-full max-h-full object-contain" /> : <span className="text-xs text-gray-400">Ninguno</span>}
                 </div>
               </div>
               <div className="flex flex-col items-center gap-1">
-                <span className="text-xs font-bold text-[#555]">MARCA DE AGUA</span>
-                <div className="w-[80px] h-[80px] border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden">
+                <span className="text-[10px] sm:text-xs font-bold text-[#555] text-center leading-tight">MARCA DE AGUA</span>
+                <div className="w-full max-w-[80px] sm:w-[80px] aspect-square border border-[#ccc] bg-white rounded flex justify-center items-center overflow-hidden p-1">
                   {(watermarkMode === 'cramm' || (watermarkMode === 'url' && watermarkUrlInput) || (watermarkMode === 'file' && watermarkFile)) ?
                     <img src={watermarkMode === 'cramm' ? '/logo_cramm.png' : (watermarkMode === 'url' ? watermarkUrlInput : URL.createObjectURL(watermarkFile))} alt="Watermark" className="max-w-full max-h-full object-contain" /> : <span className="text-xs text-gray-400">Ninguno</span>}
                 </div>
@@ -1005,7 +1005,7 @@ function App() {
         </div>
 
         {/* Panel Completo: Cartelera Extendida */}
-        <div className="bg-white border text-center sm:text-left border-[#e1e8f0] rounded-md shadow-sm overflow-hidden mb-8">
+        <div className="bg-white border text-left border-[#e1e8f0] rounded-md shadow-sm overflow-hidden mb-8">
           <div className="bg-[#b91d22] text-white px-5 py-3 flex justify-between items-center flex-wrap gap-2">
             <h3 className="text-sm font-bold uppercase tracking-wider m-0 flex items-center gap-2"><span className="material-symbols-outlined text-base">local_fire_department</span> Cartelera de Combates</h3>
             <span className="bg-white text-[#b91d22] text-xs font-bold px-2 py-1 rounded-sm">{totalPeleasAbsolutas} Combates en Total</span>
@@ -1078,9 +1078,10 @@ function App() {
     const availH = Math.max(300, viewportSize.h - headerOffset - (isMobile ? 24 : 40));
     const scaleW = Math.min(1, availW / SHEET_W_PX);
     const scaleH = Math.min(1, availH / SHEET_H_PX);
+    const fitScale = Math.min(scaleW, scaleH);
     return {
-      scale: sheetZoomMode === 'fit' ? Math.min(scaleW, scaleH) : scaleW,
-      canToggleZoom: scaleH < scaleW - 0.02,
+      scale: sheetZoomMode === 'fit' ? fitScale : 1,
+      canToggleZoom: fitScale < 0.98,
     };
   };
 
@@ -1400,7 +1401,7 @@ function App() {
             </label>
           </div>
         </div>
-        <div className="py-5 sm:py-8 px-2 sm:px-6 print:p-0 print:m-0">
+        <div className="py-5 sm:py-8 px-2 sm:px-6 overflow-x-auto print:overflow-visible print:p-0 print:m-0">
           {hojasHTML}
         </div>
       </div>
@@ -1782,7 +1783,7 @@ function App() {
             </button>
           </div>
         </div>
-        <div className="resultado-content py-5 sm:py-8 px-2 sm:px-6 print:p-0 print:m-0">
+        <div className="resultado-content py-5 sm:py-8 px-2 sm:px-6 overflow-x-auto print:overflow-visible print:p-0 print:m-0">
           {hojasHTML}
         </div>
       </div>
@@ -1793,21 +1794,21 @@ function App() {
     return (
       <div className="historial-wrapper bg-gray-100 min-h-screen font-sans no-print">
         {/* Header Fijo */}
-        <div className="fixed top-0 left-0 right-0 bg-[#1a1a1a] text-white flex justify-between items-center p-3 sm:p-4 z-50 shadow-lg border-b border-red-600 px-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined text-red-500 text-2xl sm:text-3xl">history</span>
-            <div>
-              <h2 className="m-0 font-black text-sm sm:text-xl tracking-widest text-white uppercase">Historial de Eventos</h2>
+        <div className="sticky top-0 bg-[#1a1a1a] text-white flex flex-wrap justify-between items-center gap-2 p-3 sm:p-4 z-50 shadow-lg border-b border-red-600 px-4 sm:px-8">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="material-symbols-outlined text-red-500 text-2xl sm:text-3xl shrink-0">history</span>
+            <div className="min-w-0">
+              <h2 className="m-0 font-black text-sm sm:text-xl tracking-wider sm:tracking-widest text-white uppercase truncate">Historial de Eventos</h2>
               <p className="m-0 text-[10px] sm:text-xs text-gray-400 font-medium hidden sm:block">Eventos guardados en la base de datos Supabase</p>
             </div>
           </div>
-          <button onClick={() => setIsHistoryMode(false)} className="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer border-none flex items-center gap-1">
-            ← Volver al Generador
+          <button onClick={() => setIsHistoryMode(false)} className="bg-gray-700 hover:bg-gray-600 px-3.5 sm:px-4 py-2 rounded text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer border-none flex items-center gap-1 shrink-0">
+            ← Volver
           </button>
         </div>
 
         {/* Contenido Principal */}
-        <div className="pt-24 pb-12 px-4 sm:px-8 max-w-[1000px] mx-auto">
+        <div className="py-5 sm:py-8 px-4 sm:px-8 max-w-[1000px] mx-auto">
           <div className="bg-white p-5 sm:p-6 rounded-lg shadow-sm border border-gray-200 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h3 className="m-0 text-base sm:text-lg font-bold text-[#111] uppercase">Eventos Almacenados ({historyEvents.length})</h3>
@@ -1876,14 +1877,16 @@ function App() {
     <div className="flex justify-center items-start min-h-screen pt-0 sm:pt-10 pb-0 sm:pb-10 bg-[#eef1f5] no-print">
       <div className={`w-full bg-white rounded-none sm:rounded-lg shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden font-sans transition-all duration-300 ${currentStep === 1 ? 'max-w-[700px]' : 'max-w-[850px]'}`}>
 
-        <div className={currentStep === 1 ? "bg-[#b91d22] text-white text-center py-6 px-5 relative" : "bg-[#6c7b95] text-white text-center py-5 px-5 relative"}>
+        <div className={currentStep === 1 ? "bg-[#b91d22] text-white text-center py-5 sm:py-6 px-4 sm:px-5 relative" : "bg-[#6c7b95] text-white text-center py-5 px-4 sm:px-5 relative"}>
           {currentStep === 1 && (
-            <button type="button" onClick={() => { fetchHistorialEventos(); setIsHistoryMode(true); }} className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white border border-white/30 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-sm">
-              <span className="material-symbols-outlined text-sm">history</span> <span className="hidden sm:inline">HISTORIAL</span>
-            </button>
+            <div className="flex justify-end mb-2 sm:mb-0 sm:block">
+              <button type="button" onClick={() => { fetchHistorialEventos(); setIsHistoryMode(true); }} className="sm:absolute sm:right-4 sm:top-1/2 sm:-translate-y-1/2 bg-black/30 hover:bg-black/50 text-white border border-white/30 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
+                <span className="material-symbols-outlined text-sm">history</span> <span>HISTORIAL</span>
+              </button>
+            </div>
           )}
-          <h1 className="m-0 text-[26px] font-bold tracking-wide">Generador de Tarjetas</h1>
-          <p className="mt-2 text-sm opacity-90 font-medium tracking-wide shadow-sm">
+          <h1 className="m-0 text-2xl sm:text-[26px] font-bold tracking-wide">Generador de Tarjetas</h1>
+          <p className="mt-1.5 sm:mt-2 text-sm opacity-90 font-medium tracking-wide">
             {extractTopBarHelpText()}
           </p>
         </div>
@@ -1929,32 +1932,32 @@ function App() {
           <form className="p-5 sm:p-8 sm:px-10" onSubmit={proceedFromStep1} autoComplete="off" noValidate>
 
             {/* COMPACTAMOS EVENTO Y CIUDAD ARRIBA */}
-            <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
 
               <div>
                 <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide">Nombre del Evento *</label>
                 {isAddingNombre ? (
                   <div className="flex items-center gap-1">
-                    <input type="text" value={nuevoNombreInput} onChange={(e) => setNuevoNombreInput(e.target.value)} placeholder="Ej. Budo Strike..." className="flex-grow p-2.5 text-sm border border-[#e1e8f0] rounded focus:outline-none" autoFocus autoComplete="off" />
-                    <button type="button" onClick={handleSaveNuevoNombre} className="bg-green-600 hover:bg-green-700 text-white w-[42px] h-[42px] rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">check</span></button>
-                    <button type="button" onClick={() => { setIsAddingNombre(false); setNuevoNombreInput(''); }} className="bg-gray-500 hover:bg-gray-600 text-white w-[42px] h-[42px] rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">close</span></button>
+                    <input type="text" value={nuevoNombreInput} onChange={(e) => setNuevoNombreInput(e.target.value)} placeholder="Ej. Budo Strike..." className="flex-grow min-w-0 p-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none" autoFocus autoComplete="off" />
+                    <button type="button" onClick={handleSaveNuevoNombre} className="bg-green-600 hover:bg-green-700 text-white w-[44px] h-[44px] shrink-0 rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">check</span></button>
+                    <button type="button" onClick={() => { setIsAddingNombre(false); setNuevoNombreInput(''); }} className="bg-gray-500 hover:bg-gray-600 text-white w-[44px] h-[44px] shrink-0 rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">close</span></button>
                   </div>
                 ) : isDeletingNombre ? (
                   <div className="flex flex-col bg-white border border-red-400 rounded-md max-h-40 relative">
                     <div className="bg-red-50 p-2 border-b border-red-200 flex justify-between items-center text-xs text-red-700 font-bold"><span>Hacer clic para borrar:</span> <button type="button" onClick={() => setIsDeletingNombre(false)} className="flex items-center"><span className="material-symbols-outlined text-[16px]">close</span></button> </div>
                     <div className="overflow-y-auto w-full">
-                      {nombresEventos.map((n) => (<button key={n.id} type="button" onClick={() => executeDeleteNombre(n.nombre)} className="w-full text-left p-2 hover:bg-red-100 border-b border-gray-100 last:border-0 cursor-pointer text-sm flex items-center justify-between"><span className="flex-1">{n.nombre}</span><span className="material-symbols-outlined text-[16px] text-red-500">close</span></button>))}
+                      {nombresEventos.map((n) => (<button key={n.id} type="button" onClick={() => executeDeleteNombre(n.nombre)} className="w-full text-left p-2.5 hover:bg-red-100 border-b border-gray-100 last:border-0 cursor-pointer text-sm flex items-center justify-between"><span className="flex-1">{n.nombre}</span><span className="material-symbols-outlined text-[16px] text-red-500">close</span></button>))}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex gap-1 h-[42px] relative">
-                    <select id="input-nombre_evento" name="nombre_evento" value={formData.nombre_evento} onChange={handleChange1} className={`flex-1 min-w-0 p-2.5 text-sm border rounded bg-white text-[#333] cursor-pointer ${formErrors.includes('nombre_evento') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required>
+                  <div className="flex gap-1.5 h-[44px] relative">
+                    <select id="input-nombre_evento" name="nombre_evento" value={formData.nombre_evento} onChange={handleChange1} className={`flex-1 min-w-0 p-2.5 text-base sm:text-sm border rounded bg-white text-[#333] cursor-pointer ${formErrors.includes('nombre_evento') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required>
                       <option value="" disabled hidden>Seleccione evento</option>
                       {nombresEventos.map((n) => (<option key={n.id} value={n.nombre}>{n.nombre}</option>))}
                     </select>
                     {tooltipField === 'nombre_evento' && <ValidationTooltip message="Completa este campo" />}
-                    <button type="button" onClick={() => { setIsAddingNombre(true); setIsDeletingNombre(false); }} className="w-[42px] bg-white border border-[#e1e8f0] rounded text-[#333] flex justify-center items-center text-lg hover:bg-gray-50">+</button>
-                    <button type="button" onClick={() => setIsDeletingNombre(true)} className="w-[42px] bg-white border border-[#e1e8f0] rounded text-red-500 flex justify-center items-center hover:bg-red-50"><span className="material-symbols-outlined text-xl">delete</span></button>
+                    <button type="button" onClick={() => { setIsAddingNombre(true); setIsDeletingNombre(false); }} className="w-[44px] shrink-0 bg-white border border-[#e1e8f0] rounded text-[#333] flex justify-center items-center text-lg hover:bg-gray-50">+</button>
+                    <button type="button" onClick={() => setIsDeletingNombre(true)} className="w-[44px] shrink-0 bg-white border border-[#e1e8f0] rounded text-red-500 flex justify-center items-center hover:bg-red-50"><span className="material-symbols-outlined text-xl">delete</span></button>
                   </div>
                 )}
               </div>
@@ -1963,48 +1966,48 @@ function App() {
                 <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide">Sede *</label>
                 {isAddingCiudad ? (
                   <div className="flex items-center gap-1">
-                    <input type="text" value={nuevaCiudadInput} onChange={(e) => setNuevaCiudadInput(e.target.value)} placeholder="Agregar Sede" className="flex-grow p-2.5 text-sm border border-[#e1e8f0] rounded focus:outline-none" autoFocus autoComplete="off" />
-                    <button type="button" onClick={handleSaveNuevaCiudad} className="bg-green-600 hover:bg-green-700 text-white w-[42px] h-[42px] rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">check</span></button>
-                    <button type="button" onClick={() => { setIsAddingCiudad(false); setNuevaCiudadInput(''); }} className="bg-gray-500 hover:bg-gray-600 text-white w-[42px] h-[42px] rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">close</span></button>
+                    <input type="text" value={nuevaCiudadInput} onChange={(e) => setNuevaCiudadInput(e.target.value)} placeholder="Agregar Sede" className="flex-grow min-w-0 p-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded focus:outline-none" autoFocus autoComplete="off" />
+                    <button type="button" onClick={handleSaveNuevaCiudad} className="bg-green-600 hover:bg-green-700 text-white w-[44px] h-[44px] shrink-0 rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">check</span></button>
+                    <button type="button" onClick={() => { setIsAddingCiudad(false); setNuevaCiudadInput(''); }} className="bg-gray-500 hover:bg-gray-600 text-white w-[44px] h-[44px] shrink-0 rounded flex justify-center items-center transition-colors"><span className="material-symbols-outlined text-[20px]">close</span></button>
                   </div>
                 ) : isDeletingCiudad ? (
                   <div className="flex flex-col bg-white border border-red-400 rounded-md max-h-40 relative">
                     <div className="bg-red-50 p-2 border-b border-red-200 flex justify-between items-center text-xs text-red-700 font-bold"><span>Hacer clic para borrar:</span> <button type="button" onClick={() => setIsDeletingCiudad(false)} className="flex items-center"><span className="material-symbols-outlined text-[16px]">close</span></button> </div>
                     <div className="overflow-y-auto w-full">
-                      {ciudades.map((c) => (<button key={c.id} type="button" onClick={() => executeDeleteCiudad(c.nombre)} className="w-full text-left p-2 hover:bg-red-100 border-b border-gray-100 last:border-0 cursor-pointer text-sm flex items-center justify-between"><span className="flex-1">{c.nombre}</span><span className="material-symbols-outlined text-[16px] text-red-500">close</span></button>))}
+                      {ciudades.map((c) => (<button key={c.id} type="button" onClick={() => executeDeleteCiudad(c.nombre)} className="w-full text-left p-2.5 hover:bg-red-100 border-b border-gray-100 last:border-0 cursor-pointer text-sm flex items-center justify-between"><span className="flex-1">{c.nombre}</span><span className="material-symbols-outlined text-[16px] text-red-500">close</span></button>))}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex gap-1 h-[42px] relative">
-                    <select id="input-ciudad" name="ciudad" value={formData.ciudad} onChange={handleChange1} className={`flex-1 min-w-0 p-2.5 text-sm border rounded bg-white text-[#333] cursor-pointer ${formErrors.includes('ciudad') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required>
+                  <div className="flex gap-1.5 h-[44px] relative">
+                    <select id="input-ciudad" name="ciudad" value={formData.ciudad} onChange={handleChange1} className={`flex-1 min-w-0 p-2.5 text-base sm:text-sm border rounded bg-white text-[#333] cursor-pointer ${formErrors.includes('ciudad') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required>
                       <option value="" disabled hidden>Seleccione sede</option>
                       {ciudades.map((c) => (<option key={c.id} value={c.nombre}>{c.nombre}</option>))}
                     </select>
                     {tooltipField === 'ciudad' && <ValidationTooltip message="Completa este campo" />}
-                    <button type="button" onClick={() => { setIsAddingCiudad(true); setIsDeletingCiudad(false); }} className="w-[42px] bg-white border border-[#e1e8f0] rounded text-[#333] flex justify-center items-center text-lg hover:bg-gray-50">+</button>
-                    <button type="button" onClick={() => setIsDeletingCiudad(true)} className="w-[42px] bg-white border border-[#e1e8f0] rounded text-red-500 flex justify-center items-center hover:bg-red-50"><span className="material-symbols-outlined text-xl">delete</span></button>
+                    <button type="button" onClick={() => { setIsAddingCiudad(true); setIsDeletingCiudad(false); }} className="w-[44px] shrink-0 bg-white border border-[#e1e8f0] rounded text-[#333] flex justify-center items-center text-lg hover:bg-gray-50">+</button>
+                    <button type="button" onClick={() => setIsDeletingCiudad(true)} className="w-[44px] shrink-0 bg-white border border-[#e1e8f0] rounded text-red-500 flex justify-center items-center hover:bg-red-50"><span className="material-symbols-outlined text-xl">delete</span></button>
                   </div>
                 )}
               </div>
 
             </div>
 
-            <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
               <div>
                 <label className="block text-sm font-semibold text-[#111] mb-2">Número de Evento</label>
-                <input name="numero_evento" value={formData.numero_evento} onChange={handleChange1} type="number" placeholder="Ej. 12" className="w-full p-2.5 text-sm border border-[#e1e8f0] rounded bg-white" min="0" autoComplete="off" />
+                <input name="numero_evento" value={formData.numero_evento} onChange={handleChange1} type="number" placeholder="Ej. 12" className="w-full p-2.5 text-base sm:text-sm border border-[#e1e8f0] rounded bg-white" min="0" autoComplete="off" />
               </div>
               <div>
                 <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide">Disciplina *</label>
                 <div className="relative">
-                  <input id="input-disciplina" name="disciplina" value={formData.disciplina} onChange={handleChange1} type="text" placeholder="Ej. BOX, MMA, KARATE" className={`w-full p-2.5 text-sm border rounded bg-white uppercase ${formErrors.includes('disciplina') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required autoComplete="off" />
+                  <input id="input-disciplina" name="disciplina" value={formData.disciplina} onChange={handleChange1} type="text" placeholder="Ej. BOX, MMA, KARATE" className={`w-full p-2.5 text-base sm:text-sm border rounded bg-white uppercase ${formErrors.includes('disciplina') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required autoComplete="off" />
                   {tooltipField === 'disciplina' && <ValidationTooltip message="Completa este campo" />}
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide">Fecha *</label>
                 <div className="relative">
-                  <input id="input-fecha" name="fecha" value={formData.fecha} onChange={handleChange1} type="date" className={`w-full p-2.5 text-sm border rounded bg-white cursor-pointer ${formErrors.includes('fecha') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required />
+                  <input id="input-fecha" name="fecha" value={formData.fecha} onChange={handleChange1} type="date" className={`w-full p-2.5 text-base sm:text-sm border rounded bg-white cursor-pointer ${formErrors.includes('fecha') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} required />
                   {tooltipField === 'fecha' && <ValidationTooltip message="Completa este campo" />}
                 </div>
               </div>
@@ -2014,107 +2017,132 @@ function App() {
 
             {/* ZONA DE CARGA DE LOGO DE EVENTO HIBRIDA */}
             <div className="mb-6 grid grid-cols-1 md:grid-cols-3 sm:grid-cols-2 gap-6">
+              {[
+                {
+                  key: 'logo',
+                  title: 'Logo Principal *',
+                  muted: false,
+                  crammLabel: 'LOGO CRAMM',
+                  urlId: 'input-logo-url',
+                  uploadId: 'logo-upload',
+                  urlPlaceholder: 'Ingresa la URL del logo (.png, .jpg)',
+                  previewAlt: 'Logo Preview',
+                  isRequired: true,
+                  checkerBg: false,
+                  mode: logoMode,
+                  setMode: setLogoMode,
+                  urlInput: logoUrlInput,
+                  setUrlInput: setLogoUrlInput,
+                  file: logoFile,
+                  setFile: setLogoFile,
+                },
+                {
+                  key: 'logo2',
+                  title: 'Logo Secundario (Opcional)',
+                  muted: true,
+                  crammLabel: 'LOGO CRAMM',
+                  urlId: undefined,
+                  uploadId: 'logo2-upload',
+                  urlPlaceholder: 'URL opcional...',
+                  previewAlt: 'Logo Preview',
+                  isRequired: false,
+                  checkerBg: false,
+                  mode: logo2Mode,
+                  setMode: setLogo2Mode,
+                  urlInput: logo2UrlInput,
+                  setUrlInput: setLogo2UrlInput,
+                  file: logo2File,
+                  setFile: setLogo2File,
+                },
+                {
+                  key: 'watermark',
+                  title: 'Marca de Agua (Centro)',
+                  muted: true,
+                  crammLabel: 'MARCA CRAMM',
+                  urlId: undefined,
+                  uploadId: 'watermark-upload',
+                  urlPlaceholder: 'URL opcional...',
+                  previewAlt: 'Watermark Preview',
+                  isRequired: false,
+                  checkerBg: true,
+                  mode: watermarkMode,
+                  setMode: setWatermarkMode,
+                  urlInput: watermarkUrlInput,
+                  setUrlInput: setWatermarkUrlInput,
+                  file: watermarkFile,
+                  setFile: setWatermarkFile,
+                },
+              ].map((cfg) => {
+                const clearLogoError = () => {
+                  if (cfg.isRequired && formErrors.includes('logo')) {
+                    setFormErrors(prev => prev.filter(f => f !== 'logo'));
+                  }
+                  if (cfg.isRequired && tooltipField === 'logo') {
+                    setTooltipField(null);
+                  }
+                };
+                const hasSelection = cfg.mode === 'cramm' || (cfg.mode === 'url' && cfg.urlInput.trim() !== '') || (cfg.mode === 'file' && !!cfg.file);
+                const previewSrc = cfg.mode === 'cramm'
+                  ? '/logo_cramm.png'
+                  : (cfg.mode === 'url' ? cfg.urlInput : (cfg.file ? URL.createObjectURL(cfg.file) : ''));
 
-              {/* Logo 1 */}
-              <div className="bg-[#f8f9fa] p-4 rounded border border-[#eee]">
-                <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide">Logo Principal *</label>
-                <div className="grid grid-cols-3 mb-3 border-b border-[#e1e8f0]">
-                  <button type="button" onClick={() => { setLogoMode('url'); if (formErrors.includes('logo')) setFormErrors(prev => prev.filter(f => f !== 'logo')); }} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logoMode === 'url' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>PEGAR URL</button>
-                  <button type="button" onClick={() => { setLogoMode('file'); if (formErrors.includes('logo')) setFormErrors(prev => prev.filter(f => f !== 'logo')); }} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logoMode === 'file' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>ARCHIVO</button>
-                  <button type="button" onClick={() => { setLogoMode('cramm'); setFormErrors(prev => prev.filter(f => f !== 'logo')); }} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logoMode === 'cramm' ? 'border-b-2 border-[#b91d22] text-[#b91d22]' : 'text-gray-400 hover:text-[#b91d22]'}`}>LOGO CRAMM</button>
-                </div>
+                const handleClearMedia = () => {
+                  cfg.setMode('url');
+                  cfg.setUrlInput('');
+                  cfg.setFile(null);
+                  const fileEl = document.getElementById(cfg.uploadId);
+                  if (fileEl) fileEl.value = '';
+                };
 
-                {logoMode === 'url' && (
-                  <div className="relative">
-                    <input id="input-logo-url" type="text" value={logoUrlInput} onChange={(e) => { setLogoUrlInput(e.target.value); if (formErrors.includes('logo')) setFormErrors(prev => prev.filter(f => f !== 'logo')); }} placeholder="Ingresa la URL del logo (.png, .jpg)" className={`w-full p-2.5 text-xs border rounded bg-white ${formErrors.includes('logo') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} />
-                    {tooltipField === 'logo' && <ValidationTooltip message="Completa este campo" />}
-                  </div>
-                )}
-                {logoMode === 'file' && (
-                  <div className="w-full relative">
-                    <label htmlFor="logo-upload" className={`flex items-center justify-center gap-2 w-full p-2.5 text-[10px] font-bold border rounded bg-white hover:bg-red-50 cursor-pointer transition-all uppercase tracking-tight ${formErrors.includes('logo') ? 'border-red-500 ring-1 ring-red-500 text-red-500' : 'text-[#b91d22] border-[#b91d22]'}`}>
-                      <span className="material-symbols-outlined text-sm">cloud_upload</span>
-                      Seleccionar Archivo
-                    </label>
-                    {tooltipField === 'logo' && <ValidationTooltip message="Completa este campo" />}
-                    <input id="logo-upload" type="file" accept="image/*" onChange={(e) => { if (e.target.files && e.target.files.length > 0) { setLogoFile(e.target.files[0]); if (formErrors.includes('logo')) setFormErrors(prev => prev.filter(f => f !== 'logo')); } }} className="hidden" />
-                    <div className="mt-1 px-1 text-[9px] text-gray-500 truncate">
-                      {logoFile ? `📄 ${logoFile.name}` : 'Ningún archivo seleccionado'}
+                return (
+                  <div key={cfg.key} className="bg-[#f8f9fa] p-4 rounded border border-[#eee] flex flex-col">
+                    <label className={`block text-sm font-bold mb-2 uppercase tracking-wide ${cfg.muted ? 'text-gray-500' : 'text-[#111]'}`}>{cfg.title}</label>
+
+                    <div className="grid grid-cols-3 mb-3 border-b border-[#e1e8f0]">
+                      <button type="button" onClick={() => { cfg.setMode('url'); clearLogoError(); }} className={`py-2.5 text-[11px] font-bold cursor-pointer transition-colors outline-none ${cfg.mode === 'url' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>PEGAR URL</button>
+                      <button type="button" onClick={() => { cfg.setMode('file'); clearLogoError(); }} className={`py-2.5 text-[11px] font-bold cursor-pointer transition-colors outline-none ${cfg.mode === 'file' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>ARCHIVO</button>
+                      <button type="button" onClick={() => { cfg.setMode('cramm'); clearLogoError(); }} className={`py-2.5 text-[11px] font-bold cursor-pointer transition-colors outline-none ${cfg.mode === 'cramm' ? 'border-b-2 border-[#b91d22] text-[#b91d22]' : 'text-gray-400 hover:text-[#b91d22]'}`}>{cfg.crammLabel}</button>
                     </div>
+
+                    {cfg.mode === 'url' && (
+                      <div className="relative">
+                        <input id={cfg.urlId} type="text" value={cfg.urlInput} onChange={(e) => { cfg.setUrlInput(e.target.value); clearLogoError(); }} placeholder={cfg.urlPlaceholder} className={`w-full p-2.5 text-base sm:text-xs border rounded bg-white ${cfg.isRequired && formErrors.includes('logo') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#e1e8f0]'}`} />
+                        {cfg.isRequired && tooltipField === 'logo' && <ValidationTooltip message="Completa este campo" />}
+                      </div>
+                    )}
+                    {cfg.mode === 'file' && (
+                      <div className="w-full relative">
+                        <label htmlFor={cfg.uploadId} className={`flex items-center justify-center gap-2 w-full p-2.5 text-xs font-bold border rounded bg-white hover:bg-red-50 cursor-pointer transition-all uppercase tracking-tight ${cfg.isRequired && formErrors.includes('logo') ? 'border-red-500 ring-1 ring-red-500 text-red-500' : 'text-[#b91d22] border-[#b91d22]'}`}>
+                          <span className="material-symbols-outlined text-base">cloud_upload</span>
+                          Seleccionar Archivo
+                        </label>
+                        {cfg.isRequired && tooltipField === 'logo' && <ValidationTooltip message="Completa este campo" />}
+                        <input id={cfg.uploadId} type="file" accept="image/*" onChange={(e) => { if (e.target.files && e.target.files.length > 0) { cfg.setFile(e.target.files[0]); clearLogoError(); } }} className="hidden" />
+                        <div className="mt-1.5 px-1 text-xs sm:text-[10px] text-gray-500 truncate">
+                          {cfg.file ? `📄 ${cfg.file.name}` : 'Ningún archivo seleccionado'}
+                        </div>
+                      </div>
+                    )}
+
+                    {hasSelection && (
+                      <div className="mt-3 flex flex-col gap-2">
+                        <div className={`w-full h-[150px] border border-[#e1e8f0] rounded-md flex justify-center items-center overflow-hidden bg-white shadow-sm p-2 ${cfg.checkerBg ? "bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZWVlIj48L3JlY3Q+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlZWUiPjwvcmVjdD4KPC9zdmc+')]" : ''}`}>
+                          <img key={previewSrc} src={previewSrc} alt={cfg.previewAlt} className={`max-w-full max-h-full object-contain ${cfg.checkerBg ? 'mix-blend-multiply' : ''}`} onError={(e) => e.target.style.display = 'none'} />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleClearMedia}
+                          className="w-full py-2 px-3 text-xs font-bold text-red-600 hover:text-red-700 bg-white hover:bg-red-50 border border-red-200 rounded flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          title={`Quitar ${cfg.title.toLowerCase()}`}
+                        >
+                          <span className="material-symbols-outlined text-[15px]">delete</span>
+                          Quitar
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-
-                {(logoMode === 'cramm' || (logoMode === 'url' && logoUrlInput) || (logoMode === 'file' && logoFile)) && (
-                  <div className="mt-3 w-full h-[150px] border border-[#e1e8f0] rounded-md flex justify-center items-center overflow-hidden bg-white shadow-sm p-2">
-                    <img src={logoMode === 'cramm' ? '/logo_cramm.png' : (logoMode === 'url' ? logoUrlInput : URL.createObjectURL(logoFile))} alt="Logo Preview" className="max-w-full max-h-full object-contain" onError={(e) => e.target.style.display = 'none'} />
-                  </div>
-                )}
-              </div>
-
-              {/* Logo 2 */}
-              <div className="bg-[#f8f9fa] p-4 rounded border border-[#eee]">
-                <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide text-gray-500">Logo Secundario (Opcional)</label>
-                <div className="grid grid-cols-3 mb-3 border-b border-[#e1e8f0]">
-                  <button type="button" onClick={() => setLogo2Mode('url')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logo2Mode === 'url' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>PEGAR URL</button>
-                  <button type="button" onClick={() => setLogo2Mode('file')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logo2Mode === 'file' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>ARCHIVO</button>
-                  <button type="button" onClick={() => setLogo2Mode('cramm')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${logo2Mode === 'cramm' ? 'border-b-2 border-[#b91d22] text-[#b91d22]' : 'text-gray-400 hover:text-[#b91d22]'}`}>LOGO CRAMM</button>
-                </div>
-
-                {logo2Mode === 'url' && (
-                  <input type="text" value={logo2UrlInput} onChange={(e) => setLogo2UrlInput(e.target.value)} placeholder="URL opcional..." className="w-full p-2.5 text-xs border border-[#e1e8f0] rounded bg-white" />
-                )}
-                {logo2Mode === 'file' && (
-                  <div className="w-full">
-                    <label htmlFor="logo2-upload" className="flex items-center justify-center gap-2 w-full p-2.5 text-[10px] font-bold border border-[#b91d22] text-[#b91d22] rounded bg-white hover:bg-red-50 cursor-pointer transition-all uppercase tracking-tight">
-                      <span className="material-symbols-outlined text-sm">cloud_upload</span>
-                      Seleccionar Archivo
-                    </label>
-                    <input id="logo2-upload" type="file" accept="image/*" onChange={(e) => { if (e.target.files && e.target.files.length > 0) setLogo2File(e.target.files[0]) }} className="hidden" />
-                    <div className="mt-1 px-1 text-[9px] text-gray-500 truncate">
-                      {logo2File ? `📄 ${logo2File.name}` : 'Ningún archivo seleccionado'}
-                    </div>
-                  </div>
-                )}
-
-                {(logo2Mode === 'cramm' || (logo2Mode === 'url' && logo2UrlInput) || (logo2Mode === 'file' && logo2File)) && (
-                  <div className="mt-3 w-full h-[150px] border border-[#e1e8f0] rounded-md flex justify-center items-center overflow-hidden bg-white shadow-sm p-2">
-                    <img src={logo2Mode === 'cramm' ? '/logo_cramm.png' : (logo2Mode === 'url' ? logo2UrlInput : URL.createObjectURL(logo2File))} alt="Logo Preview" className="max-w-full max-h-full object-contain" onError={(e) => e.target.style.display = 'none'} />
-                  </div>
-                )}
-              </div>
-
-              {/* Marca de Agua */}
-              <div className="bg-[#f8f9fa] p-4 rounded border border-[#eee]">
-                <label className="block text-sm font-bold text-[#111] mb-2 uppercase tracking-wide text-gray-500">Marca de Agua (Centro)</label>
-                <div className="grid grid-cols-3 mb-3 border-b border-[#e1e8f0]">
-                  <button type="button" onClick={() => setWatermarkMode('url')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${watermarkMode === 'url' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>PEGAR URL</button>
-                  <button type="button" onClick={() => setWatermarkMode('file')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${watermarkMode === 'file' ? 'border-b-2 border-[#b91d22] text-[#111]' : 'text-gray-400 hover:text-gray-600'}`}>ARCHIVO</button>
-                  <button type="button" onClick={() => setWatermarkMode('cramm')} className={`py-2 text-[9px] sm:text-[11px] font-bold cursor-pointer transition-colors outline-none ${watermarkMode === 'cramm' ? 'border-b-2 border-[#b91d22] text-[#b91d22]' : 'text-gray-400 hover:text-[#b91d22]'}`}>MARCA CRAMM</button>
-                </div>
-
-                {watermarkMode === 'url' && (
-                  <input type="text" value={watermarkUrlInput} onChange={(e) => setWatermarkUrlInput(e.target.value)} placeholder="URL opcional..." className="w-full p-2.5 text-xs border border-[#e1e8f0] rounded bg-white" />
-                )}
-                {watermarkMode === 'file' && (
-                  <div className="w-full">
-                    <label htmlFor="watermark-upload" className="flex items-center justify-center gap-2 w-full p-2.5 text-[10px] font-bold border border-[#b91d22] text-[#b91d22] rounded bg-white hover:bg-red-50 cursor-pointer transition-all uppercase tracking-tight">
-                      <span className="material-symbols-outlined text-sm">cloud_upload</span>
-                      Seleccionar Archivo
-                    </label>
-                    <input id="watermark-upload" type="file" accept="image/*" onChange={(e) => { if (e.target.files && e.target.files.length > 0) setWatermarkFile(e.target.files[0]) }} className="hidden" />
-                    <div className="mt-1 px-1 text-[9px] text-gray-500 truncate">
-                      {watermarkFile ? `📄 ${watermarkFile.name}` : 'Ningún archivo seleccionado'}
-                    </div>
-                  </div>
-                )}
-
-                {(watermarkMode === 'cramm' || (watermarkMode === 'url' && watermarkUrlInput) || (watermarkMode === 'file' && watermarkFile)) && (
-                  <div className="mt-3 w-full h-[150px] border border-[#e1e8f0] rounded-md flex justify-center items-center overflow-hidden bg-white shadow-sm p-2 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZWVlIj48L3JlY3Q+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlZWUiPjwvcmVjdD4KPC9zdmc+')]">
-                    <img src={watermarkMode === 'cramm' ? '/logo_cramm.png' : (watermarkMode === 'url' ? watermarkUrlInput : URL.createObjectURL(watermarkFile))} alt="Watermark Preview" className="max-w-full max-h-full object-contain mix-blend-multiply" onError={(e) => e.target.style.display = 'none'} />
-                  </div>
-                )}
-              </div>
-
+                );
+              })}
             </div>
 
             <hr className="my-8 border-[#e1e8f0]" />
@@ -2126,21 +2154,21 @@ function App() {
                   <span className="bg-[#b91d22] text-white w-6 h-6 rounded-full flex justify-center items-center text-[12px] shadow-sm"><span className="material-symbols-outlined text-[14px]">sports_mma</span></span>
                   Estructura y Tipos de Peleas
                 </h3>
-                <p className="text-xs text-gray-500 mt-1">Crea bloques de combates. Escribe el Tipo (ej. <i>Amateur 60kg</i>, <i>Profesional</i>) e ingresa cuántas peleas son.</p>
+                <p className="text-sm sm:text-xs text-gray-500 mt-1">Crea bloques de combates. Escribe el Tipo (ej. <i>Amateur 60kg</i>, <i>Profesional</i>) e ingresa cuántas peleas son.</p>
               </div>
 
-              <div className="space-y-3 bg-[#f8f9fa] p-4 rounded-md border border-[#eee]">
+              <div className="space-y-3 bg-[#f8f9fa] p-3.5 sm:p-4 rounded-md border border-[#eee]">
                 {categorias.map((cat, idx) => (
-                  <div key={cat.id} className="flex grid grid-cols-[1fr_80px_auto] items-center gap-3 relative">
-                    <input id={idx === 0 ? 'input-cat-tipo-0' : undefined} type="text" placeholder="Categoría (Ej. PRELIMINAR)" value={cat.tipo} onChange={(e) => updateCategoria(idx, 'tipo', e.target.value)} className={`w-full p-2.5 text-sm border rounded focus:border-[#888] outline-none uppercase ${formErrors.includes('categories') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#ccc]'}`} required />
+                  <div key={cat.id} className="grid grid-cols-[1fr_72px_auto] sm:grid-cols-[1fr_80px_auto] items-center gap-2 sm:gap-3 relative">
+                    <input id={idx === 0 ? 'input-cat-tipo-0' : undefined} type="text" placeholder="Categoría (Ej. PRELIMINAR)" value={cat.tipo} onChange={(e) => updateCategoria(idx, 'tipo', e.target.value)} className={`w-full min-w-0 p-2.5 text-base sm:text-sm border rounded focus:border-[#888] outline-none uppercase ${formErrors.includes('categories') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#ccc]'}`} required />
                     {tooltipField === 'categories' && idx === 0 && <ValidationTooltip message="Completa este campo" />}
-                    <input id={idx === 0 ? 'input-cat-cant-0' : undefined} type="number" placeholder="Cant." min="1" max="40" value={cat.cant} onChange={(e) => updateCategoria(idx, 'cant', e.target.value)} className={`w-full p-2.5 text-sm border rounded text-center focus:border-[#888] outline-none ${formErrors.includes('categories') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#ccc]'}`} required title="Cantidad de peleas de este tipo" />
+                    <input id={idx === 0 ? 'input-cat-cant-0' : undefined} type="number" placeholder="Cant." min="1" max="40" value={cat.cant} onChange={(e) => updateCategoria(idx, 'cant', e.target.value)} className={`w-full p-2.5 text-base sm:text-sm border rounded text-center focus:border-[#888] outline-none ${formErrors.includes('categories') ? 'border-red-500 ring-1 ring-red-500' : 'border-[#ccc]'}`} required title="Cantidad de peleas de este tipo" />
 
                     {/* Botón borrar fila solo si hay más de 1 categoría */}
                     {categorias.length > 1 ? (
-                      <button type="button" onClick={() => removeCategoria(idx)} className="w-[38px] h-[38px] text-red-500 border border-red-200 hover:bg-red-50 rounded bg-white flex justify-center items-center" title="Quitar Categoría"><span className="material-symbols-outlined text-xl">close</span></button>
+                      <button type="button" onClick={() => removeCategoria(idx)} className="w-[42px] h-[42px] text-red-500 border border-red-200 hover:bg-red-50 rounded bg-white flex justify-center items-center" title="Quitar Categoría"><span className="material-symbols-outlined text-xl">close</span></button>
                     ) : (
-                      <div className="w-[38px]"></div> // Spacer visual 
+                      <div className="w-[42px]"></div> // Spacer visual 
                     )}
                   </div>
                 ))}
@@ -2151,8 +2179,8 @@ function App() {
               </div>
             </div>
 
-            <div className="mt-10 text-center">
-              <button type="submit" className="w-[250px] bg-[#3a475a] hover:bg-[#2a3442] text-white border-none py-3.5 px-6 text-sm font-semibold rounded-md cursor-pointer tracking-wide transition-colors shadow-sm">
+            <div className="mt-8 sm:mt-10 text-center">
+              <button type="submit" className="w-full sm:w-[250px] bg-[#3a475a] hover:bg-[#2a3442] text-white border-none py-3.5 px-6 text-base sm:text-sm font-semibold rounded-md cursor-pointer tracking-wide transition-colors shadow-sm">
                 INICIAR REGISTRO
               </button>
             </div>

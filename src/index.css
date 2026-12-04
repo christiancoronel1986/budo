@@ -138,6 +138,10 @@
 }
 
 @media screen {
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
   .impresion-preview-wrapper {
     background-color: #525659;
     min-height: 100vh;
@@ -153,6 +157,7 @@
     height: calc(269.4mm * var(--sheet-scale, 1));
     margin: 0 auto 1.5rem auto;
     position: relative;
+    overflow: hidden;
   }
   .sheet-scale-outer:last-child {
     margin-bottom: 0;
